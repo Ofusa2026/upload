@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261130.03 - 市区町村ごとに「共生施策を確認しました」のチェック（はい）を付けた。チェックしないと回答済みにならず進めない -->
 <!-- oshiin_kakunin ver.20261130.02 - 見た目の改善：上に「① 協力確認書 → ② 押印書類」の2段階、市区町村の件数と「回答 n/N」の進み具合、市区町村ごとに番号と「未回答／回答済み」。「事業所の所在地・外国人の住居地」の文言はなくした。「なぜ必要か」は開け閉めできる形に -->
 <!-- oshiin_kakunin ver.20261130.01 - 新規（2026/11/30 秘密の質問 回答済で作成）：押印リンクの入口。押印書類（PDF）を開く前に、協力確認書のご案内と回答を出す。
      ・開き方：?t=トークン（oshiin_uploads の1行。押印の提出用ページ oshiin_dataup.html と同じ行を使うが、ここではアップロードはしない）
@@ -50,6 +51,9 @@
   .kyo .ch { font-size: 13px; padding: 6px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer; }
   .kyo .ch.on { background: #eff6ff; border-color: var(--primary); color: var(--primary); font-weight: 700; }
   .kyo .pls { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 12.5px; }
+  .kyo .okc { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 10px; border: 1.5px solid #fcd34d; border-radius: 10px; background: #fffdf5; cursor: pointer; font-size: 13.5px; font-weight: 700; color: #92400e; }
+  .kyo .okc input { width: 20px; height: 20px; accent-color: #16a34a; flex-shrink: 0; }
+  .kyo .okc.on { border-color: #86efac; background: #f0fdf4; color: var(--success); }
   .kyo .cerr { font-size: 12.5px; font-weight: 700; color: var(--error); margin-top: 4px; }
   .kyo .ackbtn { width: 100%; margin-top: 12px; padding: 13px; font-size: 15px; font-weight: 800; border: none; border-radius: 10px; background: #d97706; color: #fff; cursor: pointer; }
   .kyo .ackbtn:disabled { background: #cbd5e1; }
@@ -108,7 +112,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>これまでどおりご返送ください</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261130.02</div>
+  <div class="ver">oshiin_kakunin ver.20261130.03</div>
 </div>
 
 <script>
@@ -118,7 +122,7 @@ const TOKEN = new URLSearchParams(location.search).get('t') || '';
 const ISA_KYO_URL = 'https://www.moj.go.jp/isa/applications/ssw/01_00120.html';
 var META = null, KYO_ANS = {}, KYO_WHY_OPEN = true;
 // 1つの市区町村の答えがそろっているか（確認日あり・提出済みなら提出日あり）
-function kyoOk(A){ return !!(A && A.hp && A.submitted !== null && (!A.submitted || A.sub)); }
+function kyoOk(A){ return !!(A && A.ok && A.hp && A.submitted !== null && (!A.submitted || A.sub)); }
 var PASS = ''; try{ PASS = sessionStorage.getItem('oshiin_pass_'+TOKEN) || ''; }catch(e){}
 
 function rpc(fn, body){ return fetch(SB_URL + '/rest/v1/rpc/' + fn, { method:'POST', headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}, body: JSON.stringify(body||{}) }); }
@@ -182,20 +186,21 @@ function render(){
   $('st2').className = 's' + (show ? '' : ' cur');
   if(!show){ box.innerHTML = ''; return; }
   var today = String(k.today || '').slice(0, 10);
-  k.cities.forEach(function(c){ if(!KYO_ANS[c.city]) KYO_ANS[c.city] = { hp: today, submitted: null, sub: '' }; });
+  k.cities.forEach(function(c){ if(!KYO_ANS[c.city]) KYO_ANS[c.city] = { ok: false, hp: today, submitted: null, sub: '' }; });
   var N = k.cities.length, done = k.cities.filter(function(c){ return kyoOk(KYO_ANS[c.city]); }).length;
   box.innerHTML = '<h2>📋 協力確認書のご確認</h2>'
     + '押印書類をお開きいただく前に、下記をご確認ください。'
     + '<details class="why"' + (KYO_WHY_OPEN ? ' open' : '') + '><summary>なぜ必要か</summary><div style="margin-top:4px;">特定技能外国人を受け入れる会社は、事業所の所在地と外国人の住居地がある市区町村の共生施策（ごみ出し・防災・日本語教室など）を確認し、その市区町村へ「協力確認書」を提出することが求められています（同じ市区町村なら1通です）。入管への申請書と支援計画書には、確認した日と提出先を記載します。'
     + '<div style="margin-top:6px;"><a href="' + ISA_KYO_URL + '" target="_blank" rel="noopener">🔗 出入国在留管理庁の案内（制度・様式・記載例・Q&A）</a></div></div></details>'
     + '<div class="top"><span class="cnt">対象の市区町村：' + N + '件</span><span class="bar"><i style="width:' + Math.round(done / N * 100) + '%"></i></span><span class="prog">回答 ' + done + '/' + N + '</span></div>'
-    + '<div style="font-size:12.5px;color:#92400e;">それぞれ、<b>共生施策を確認した日</b>と<b>協力確認書を提出済みか</b>をお知らせください。</div>'
+    + '<div style="font-size:12.5px;color:#92400e;">それぞれ、案内で<b>共生施策をご確認のうえ</b>チェックを入れ、<b>確認した日</b>と<b>協力確認書を提出済みか</b>をお知らせください。</div>'
     + k.cities.map(function(c, i){
         var A = KYO_ANS[c.city], offs = (c.offices || []).filter(Boolean), ok = kyoOk(A);
         return '<div class="off' + (ok ? ' ok' : '') + '" data-ci="' + i + '">'
           + '<div class="hd"><span class="num">' + (ok ? '✓' : (i + 1)) + '</span><b style="font-size:15px;">' + esc(c.city) + '</b><span class="st">' + (ok ? '回答済み' : '未回答') + '</span></div>'
           + (offs.length ? '<div style="font-size:12px;color:#64748b;margin-top:2px;">' + esc(offs.slice(0, 3).join('・')) + (offs.length > 3 ? ' ほか' + (offs.length - 3) + 'か所' : '') + '</div>' : '')
           + '<div style="margin-top:2px;">' + (c.info_url ? '<a href="' + esc(c.info_url) + '" target="_blank" rel="noopener">🌐 ' + esc(c.city) + 'の案内</a>' : '<a href="https://www.google.com/search?q=' + encodeURIComponent(c.city + ' 特定技能 協力確認書') + '" target="_blank" rel="noopener">🔎 ' + esc(c.city) + 'の案内を探す</a>') + '</div>'
+          + '<label class="okc' + (A.ok ? ' on' : '') + '"><input type="checkbox" class="okcb" data-ci="' + i + '"' + (A.ok ? ' checked' : '') + '><span>はい、' + esc(c.city) + 'の共生施策を確認しました</span></label>'
           + '<div class="row"><span class="rl">確認日</span><input type="date" class="kd" data-k="hp" data-ci="' + i + '" value="' + esc(A.hp) + '" max="' + esc(today) + '"><span class="hint">開いた日が入っています（変更できます）</span></div>'
           + '<div class="row"><span class="rl">提出</span><button type="button" class="ch' + (A.submitted === true ? ' on' : '') + '" data-sub="1" data-ci="' + i + '">提出済み</button><button type="button" class="ch' + (A.submitted === false ? ' on' : '') + '" data-sub="0" data-ci="' + i + '">これから提出</button></div>'
           + (A.submitted === true ? '<div class="row"><span class="rl">提出日</span><input type="date" class="kd" data-k="sub" data-ci="' + i + '" value="' + esc(A.sub) + '" max="' + esc(today) + '"></div>' : '')
@@ -211,6 +216,9 @@ function render(){
   Array.prototype.forEach.call(box.querySelectorAll('input.kd'), function(inp){
     inp.addEventListener('change', function(){ var c = k.cities[+inp.getAttribute('data-ci')]; KYO_ANS[c.city][inp.getAttribute('data-k')] = inp.value; render(); });
   });
+  Array.prototype.forEach.call(box.querySelectorAll('input.okcb'), function(cb){
+    cb.addEventListener('change', function(){ var c = k.cities[+cb.getAttribute('data-ci')]; KYO_ANS[c.city].ok = cb.checked; render(); });
+  });
   Array.prototype.forEach.call(box.querySelectorAll('button.ch'), function(b){
     b.addEventListener('click', function(){ var c = k.cities[+b.getAttribute('data-ci')]; KYO_ANS[c.city].submitted = b.getAttribute('data-sub') === '1'; render(); });
   });
@@ -220,7 +228,8 @@ function kyoCheck(){
   var k = META.kyoryoku, today = String(k.today || '').slice(0, 10), bad = -1;
   k.cities.forEach(function(c, i){
     var A = KYO_ANS[c.city], m = '';
-    if(!A.hp) m = '確認日を入れてください';
+    if(!A.ok) m = '「はい、' + c.city + 'の共生施策を確認しました」にチェックを入れてください';
+    else if(!A.hp) m = '確認日を入れてください';
     else if(A.hp > today) m = '確認日に先の日付は入れられません';
     else if(A.submitted === null) m = '「提出済み」か「これから提出」を選んでください';
     else if(A.submitted && !A.sub) m = '提出日を入れてください';
