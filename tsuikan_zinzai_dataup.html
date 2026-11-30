@@ -124,7 +124,7 @@
   <div class="status-msg" id="statusMsg"></div>
 </div>
 <script>
-const VERSION = 'tsuikan ver.20261125.06'; // ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 案シスで差戻し（↩ 差戻）した書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のまま）。出し直すと確認中に戻る。画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す ／ 追完専用（入管から追加で求められた書類だけ・理由つき）。もとは zinzai_dataup.html
+const VERSION = 'tsuikan ver.20261130.01'; // ver.20261130.01: GASの返事が遅れて読めなかったとき、ドライブのURLが空のまま記録されていた。返事の文字からファイルIDを拾うようにし、取れないときは記録にメモを残す ／ ver.20261125.06: ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 案シスで差戻し（↩ 差戻）した書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のまま）。出し直すと確認中に戻る。画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す ／ 追完専用（入管から追加で求められた書類だけ・理由つき）。もとは zinzai_dataup.html
 console.log('📄 tsuikan_zinzai_dataup.html', VERSION);
 // ver.20260625.02: アップロード専用GASが403になったためメインGAS（案件管理と同じ）に切り替え
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxBta5g1jXVzTf-s4EgaIbMc3No42aaH8guMOorQQ8HZl2SlNu-8vpu0fCFj_rjKsalQ/exec';
@@ -2008,13 +2008,16 @@ async function uploadOneFile(payload) {
   // ver.20261003.01: HTTPエラーを成功扱いしない
   if (!res.ok) throw new Error('HTTP ' + res.status);
   let json = { status: 'ok' };
+  let text = '';
   try {
-    const text = await res.text();
+    text = await res.text();
     if (text && text.trim().startsWith('{')) json = JSON.parse(text);
   } catch (e) {}
   // メインGASは {status:'ok'} 形式、旧GASは {success:true} 形式 → 両対応
   const ok = (json.status === 'ok') || (json.success === true);
   if (!ok) throw new Error(json.msg || json.error || 'upload failed');
+  // ver.20261130.01: 返事がJSONとして読めなかったときも、中身からファイルIDを拾えるように元の文字を残す
+  try { Object.defineProperty(json, '_raw', { value: String(text || ''), enumerable: false }); } catch (e) {}
   return json;
 }
 
@@ -2028,6 +2031,12 @@ function _extractDriveUrl(json) {
     if (!cand && f0.id) cand = 'https://drive.google.com/file/d/' + f0.id + '/view';
   }
   if (!cand && json.id) cand = 'https://drive.google.com/file/d/' + json.id + '/view';
+  // ver.20261130.01: GASの返事が遅れて崩れたとき（JSONで読めない・途中で切れた）も、文字の中からファイルIDを探す
+  if (!cand && json._raw) {
+    var raw = String(json._raw);
+    var m = raw.match(/\/file\/d\/([-\w]{25,})/) || raw.match(/[?&]id=([-\w]{25,})/) || raw.match(/"(?:id|fileId)"\s*:\s*"([-\w]{25,})"/);
+    if (m) cand = 'https://drive.google.com/file/d/' + m[1] + '/view';
+  }
   return cand || '';
 }
 
@@ -2138,7 +2147,8 @@ submitBtn.addEventListener('click', async () => {
               file_count: 1,
               file_names: finalName,
               doc_label: f.docLabel,
-              drive_url: _uploadedUrl || null
+              drive_url: _uploadedUrl || null,
+              doc_note: _uploadedUrl ? '' : 'ドライブのURLを受け取れませんでした（GASの返事が読めず）。ファイルはフォルダに保存されているはずです'
             } });
         } catch (e) { console.warn('通知保存失敗:', e); }
       }
@@ -2168,7 +2178,8 @@ submitBtn.addEventListener('click', async () => {
                   file_count: 1,
                   file_names: finalName,
                   doc_label: f.docLabel,
-                  drive_url: _uploadedUrl2 || null
+                  drive_url: _uploadedUrl2 || null,
+              doc_note: _uploadedUrl2 ? '' : 'ドライブのURLを受け取れませんでした（GASの返事が読めず）。ファイルはフォルダに保存されているはずです'
                 } });
             } catch (e) { console.warn('通知保存失敗(folder2):', e); }
           }
