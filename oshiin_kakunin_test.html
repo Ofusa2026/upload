@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin_test ver.20261130.07 - 本番用（oshiin_kakunin.html ver.20261130.07）に合わせた：「確認だけのリンク」（押印書類なし）。上の帯で「押印リンク／確認だけのリンク」を切り替えて見られる -->
 <!-- oshiin_kakunin_test ver.20261130.06 - 返送の文言を「データのご返送をお願いします」に -->
 <!-- oshiin_kakunin_test ver.20261130.05 - 問い合わせ先に「または各市区町村」を足した -->
 <!-- oshiin_kakunin_test ver.20261130.04 - 仮データを架空の会社・店舗・氏名に差し替え（公開ページのため、実在のお客様の名前を載せない） -->
@@ -80,7 +81,7 @@
 </style>
 </head>
 <body>
-<div style="width:100%;max-width:520px;"><div style="margin:-20px -16px 14px;padding:8px 16px;background:#1e293b;color:#fff;font-size:12.5px;line-height:1.6;text-align:center;">テスト版（仮のデータ・送信はされません）　<button id="rst" style="margin-left:6px;font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;">最初からやり直す</button></div>
+<div style="width:100%;max-width:520px;"><div style="margin:-20px -16px 14px;padding:8px 16px;background:#1e293b;color:#fff;font-size:12.5px;line-height:1.8;text-align:center;">テスト版（仮のデータ・送信はされません）<br><button id="mPush" style="font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;">押印リンク</button> <button id="mOnly" style="font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;">確認だけのリンク</button> <button id="rst" style="font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;">最初からやり直す</button></div>
 <div class="card">
   <div class="header">
     <div class="office-name">大房行政書士法人</div>
@@ -112,14 +113,14 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin_test ver.20261130.06</div>
+  <div class="ver">oshiin_kakunin_test ver.20261130.07</div>
 </div></div>
 
 <script>
 window.fetch=async function(u,o){ var ok=function(j){return {ok:true,status:200,json:async()=>j};};
  if(/oshiin_kyoryoku_answer/.test(u)){ try{ localStorage.setItem('kyo_test_done','1'); }catch(e){} return ok({ok:true}); }
  var done=false; try{ done=localStorage.getItem('kyo_test_done')==='1'; }catch(e){}
- return ok({company:'株式会社サンプル商事',persons:[{i:0,name:'SAMPLE TARO'},{i:1,name:'SAMPLE HANAKO'}],expires_at:new Date(Date.now()+14*864e5).toISOString(),expired:false,oshiin_url:'https://example.com/',
+ return ok({company:'株式会社サンプル商事',persons:[{i:0,name:'SAMPLE TARO'},{i:1,name:'SAMPLE HANAKO'}],expires_at:new Date(Date.now()+14*864e5).toISOString(),expired:false,oshiin_url:(function(){ try{ return localStorage.getItem('kyo_test_mode')==='only' ? null : 'https://example.com/'; }catch(e){ return 'https://example.com/'; } })(),
   kyoryoku:{show:!done,today:new Date(Date.now()+9*36e5).toISOString().slice(0,10),cities:[{city:'福岡市',kind:'office',offices:['本店','駅前店','中央店','南店'],word_url:'https://example.com/',info_url:'https://www.city.fukuoka.lg.jp/'},{city:'鳥栖市',kind:'both',offices:['第二工場'],word_url:'https://example.com/',info_url:null}]}}); };
 </script><script>
 const SB_URL = 'https://ehwlgbwpycglmopiqyty.supabase.co';
@@ -128,6 +129,7 @@ const TOKEN = 'SAMPLETOKEN_aaaaaaaaaaaaaaaaaaaa';
 const ISA_KYO_URL = 'https://www.moj.go.jp/isa/applications/ssw/01_00120.html';
 var META = null, KYO_ANS = {}, KYO_WHY_OPEN = true;
 // 1つの市区町村の答えがそろっているか（確認日あり・提出済みなら提出日あり）
+function KYO_BTN(){ return (META && META.oshiin_url && /^https:\/\//.test(META.oshiin_url)) ? '確認しました（押印書類を開く）' : '確認しました（送信する）'; }
 function kyoOk(A){ return !!(A && A.ok && A.hp); }
 var PASS = ''; try{ PASS = sessionStorage.getItem('oshiin_pass_'+TOKEN) || ''; }catch(e){}
 
@@ -184,18 +186,25 @@ function render(){
   var a = $('docLink'), hasDoc = !!(META.oshiin_url && /^https:\/\//.test(META.oshiin_url));
   if(hasDoc) a.href = META.oshiin_url;
   a.classList.toggle('hidden', show || !hasDoc);
+  // ver.20261130.07: 押印書類の無い「確認だけ」のリンク
+  if(!hasDoc){
+    document.querySelector('.header h1').textContent = '協力確認書のご確認'; document.title = '協力確認書のご確認';
+    document.querySelector('.header .subtitle').textContent = '協力確認書（共生施策の確認）について、ご確認をお願いします。';
+    $('how').innerHTML = '✅ <b>協力確認書のご確認、ありがとうございました。</b><br>ご入力いただいた内容は、大房行政書士法人で受け付けました。';
+  }
   $('how').classList.toggle('hidden', show);
   box.classList.toggle('hidden', !show);
   var asked = !!(META._asked || show); if(show) META._asked = true;
   $('steps').classList.toggle('hidden', !asked);
   $('st1').className = 's ' + (show ? 'cur' : 'done'); $('st1').textContent = show ? '① 協力確認書' : '✓ 協力確認書';
   $('st2').className = 's' + (show ? '' : ' cur');
+  if(!hasDoc) $('steps').classList.add('hidden');   // 確認だけのリンクは段階表示なし
   if(!show){ box.innerHTML = ''; return; }
   var today = String(k.today || '').slice(0, 10);
   k.cities.forEach(function(c){ if(!KYO_ANS[c.city]) KYO_ANS[c.city] = { ok: false, hp: today }; });
   var N = k.cities.length, done = k.cities.filter(function(c){ return kyoOk(KYO_ANS[c.city]); }).length;
   box.innerHTML = '<h2>📋 協力確認書のご確認</h2>'
-    + '押印書類をお開きいただく前に、下記をご確認ください。'
+    + (hasDoc ? '押印書類をお開きいただく前に、下記をご確認ください。' : '下記をご確認ください。')
     + '<details class="why"' + (KYO_WHY_OPEN ? ' open' : '') + '><summary>なぜ必要か</summary><div style="margin-top:4px;">特定技能外国人を受け入れる会社は、事業所の所在地と外国人の住居地がある市区町村の共生施策（ごみ出し・防災・日本語教室など）を確認し、その市区町村へ「協力確認書」を提出することが求められています（同じ市区町村なら1通です）。入管への申請書と支援計画書には、確認した日と提出先を記載します。'
     + '<div style="margin-top:6px;"><a href="' + ISA_KYO_URL + '" target="_blank" rel="noopener">🔗 出入国在留管理庁の案内（制度・様式・記載例・Q&A）</a></div></div></details>'
     + '<div class="top"><span class="cnt">対象の市区町村：' + N + '件</span><span class="bar"><i style="width:' + Math.round(done / N * 100) + '%"></i></span><span class="prog">回答 ' + done + '/' + N + '</span></div>'
@@ -214,7 +223,7 @@ function render(){
           + '<div class="cerr" id="kyoErr' + i + '"></div></div>';
       }).join('')
     + '<div style="margin-top:10px;font-size:12px;color:#92400e;">ご不明な点は、大房行政書士法人の担当者、または各市区町村へお問い合わせください。</div>'
-    + '<button type="button" class="ackbtn" id="kyoAck">' + '確認しました（押印書類を開く）' + (done < N ? '<div style="font-size:11.5px;font-weight:700;opacity:.9;margin-top:2px;">未回答があと' + (N - done) + '件あります</div>' : '') + '</button>'
+    + '<button type="button" class="ackbtn" id="kyoAck">' + KYO_BTN() + (done < N ? '<div style="font-size:11.5px;font-weight:700;opacity:.9;margin-top:2px;">未回答があと' + (N - done) + '件あります</div>' : '') + '</button>'
     + '<div id="kyoMsg" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--error);"></div>';
   box.querySelector('details.why').addEventListener('toggle', function(e){ KYO_WHY_OPEN = e.target.open; });
   Array.prototype.forEach.call(box.querySelectorAll('input.kd'), function(inp){
@@ -247,19 +256,23 @@ async function kyoAck(){
     if(!r.ok) throw new Error('HTTP ' + r.status);
     var o = await r.json();
     if(!o || !o.ok){
-      if(o && (o.error === 'hp' || o.error === 'sub')){ b.disabled = false; b.textContent = '確認しました（押印書類を開く）'; $('kyoMsg').textContent = '日付をご確認ください（' + (o.city || '') + '）'; return; }
+      if(o && (o.error === 'hp' || o.error === 'sub')){ b.disabled = false; b.textContent = KYO_BTN(); $('kyoMsg').textContent = '日付をご確認ください（' + (o.city || '') + '）'; return; }
       throw new Error((o && o.error) || 'ng');
     }
     META.kyoryoku = { show: false, cities: [] };
     render();
     try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(e){}
   }catch(e){
-    b.disabled = false; b.textContent = '確認しました（押印書類を開く）';
+    b.disabled = false; b.textContent = KYO_BTN();
     $('kyoMsg').textContent = '送信できませんでした。電波の良い場所で、もう一度押してください。';
   }
 }
 load();
-document.getElementById('rst').addEventListener('click',function(){ try{ localStorage.removeItem('kyo_test_done'); }catch(e){} KYO_ANS={}; META=null; $('main').classList.add('hidden'); $('loading').classList.remove('hidden'); load(); });
+function _tReset(mode){ try{ localStorage.removeItem('kyo_test_done'); if(mode) localStorage.setItem('kyo_test_mode', mode); }catch(e){} location.reload(); }
+document.getElementById('rst').addEventListener('click',function(){ _tReset(null); });
+document.getElementById('mPush').addEventListener('click',function(){ _tReset('push'); });
+document.getElementById('mOnly').addEventListener('click',function(){ _tReset('only'); });
+(function(){ var m='push'; try{ m=localStorage.getItem('kyo_test_mode')||'push'; }catch(e){} var on=document.getElementById(m==='only'?'mOnly':'mPush'); on.style.background='#fff'; on.style.color='#1e293b'; })();
 </script>
 </body>
 </html>
