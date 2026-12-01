@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin_test ver.20261202.01 - 仮のリンク（example.com）を開ける見本に差し替え：押印書類＝docs/pdf/1_3_en.pdf、協力確認書（Word）＝新宿区の協力確認書の記載例PDF -->
 <!-- oshiin_kakunin_test ver.20261130.08 - 題名をリンクの中身で出し分け：両方＝「協力確認書のご確認と押印のお願い」／押印書類だけ＝「押印書類のご確認」／協力確認書だけ＝「協力確認書のご確認」（setHead・HEADS の1箇所）。読み込み中は「書類のご確認」 -->
 <!-- oshiin_kakunin_test ver.20261130.07 - 本番用（oshiin_kakunin.html ver.20261130.07）に合わせた：「確認だけのリンク」（押印書類なし）。上の帯で「押印リンク／確認だけのリンク」を切り替えて見られる -->
 <!-- oshiin_kakunin_test ver.20261130.06 - 返送の文言を「データのご返送をお願いします」に -->
@@ -114,15 +115,15 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin_test ver.20261130.08</div>
+  <div class="ver">oshiin_kakunin_test ver.20261202.01</div>
 </div></div>
 
 <script>
 window.fetch=async function(u,o){ var ok=function(j){return {ok:true,status:200,json:async()=>j};};
  if(/oshiin_kyoryoku_answer/.test(u)){ try{ localStorage.setItem('kyo_test_done','1'); }catch(e){} return ok({ok:true}); }
  var done=false; try{ done=localStorage.getItem('kyo_test_done')==='1'; }catch(e){}
- return ok({company:'株式会社サンプル商事',persons:[{i:0,name:'SAMPLE TARO'},{i:1,name:'SAMPLE HANAKO'}],expires_at:new Date(Date.now()+14*864e5).toISOString(),expired:false,oshiin_url:(function(){ try{ return localStorage.getItem('kyo_test_mode')==='only' ? null : 'https://example.com/'; }catch(e){ return 'https://example.com/'; } })(),
-  kyoryoku:{show:!done,today:new Date(Date.now()+9*36e5).toISOString().slice(0,10),cities:[{city:'福岡市',kind:'office',offices:['本店','駅前店','中央店','南店'],word_url:'https://example.com/',info_url:'https://www.city.fukuoka.lg.jp/'},{city:'鳥栖市',kind:'both',offices:['第二工場'],word_url:'https://example.com/',info_url:null}]}}); };
+ return ok({company:'株式会社サンプル商事',persons:[{i:0,name:'SAMPLE TARO'},{i:1,name:'SAMPLE HANAKO'}],expires_at:new Date(Date.now()+14*864e5).toISOString(),expired:false,oshiin_url:(function(){ try{ return localStorage.getItem('kyo_test_mode')==='only' ? null : 'https://ofusa2026.github.io/docs/pdf/1_3_en.pdf'; }catch(e){ return 'https://ofusa2026.github.io/docs/pdf/1_3_en.pdf'; } })(),
+  kyoryoku:{show:!done,today:new Date(Date.now()+9*36e5).toISOString().slice(0,10),cities:[{city:'福岡市',kind:'office',offices:['本店','駅前店','中央店','南店'],word_url:'https://www.city.shinjuku.lg.jp/content/000423102.pdf',info_url:'https://www.city.fukuoka.lg.jp/'},{city:'鳥栖市',kind:'both',offices:['第二工場'],word_url:'https://www.city.shinjuku.lg.jp/content/000423102.pdf',info_url:null}]}}); };
 </script><script>
 const SB_URL = 'https://ehwlgbwpycglmopiqyty.supabase.co';
 const SB_KEY = 'sb_publishable_3ptyILIpGIcNA5sUBhFMbA_n0VxpY2u';
