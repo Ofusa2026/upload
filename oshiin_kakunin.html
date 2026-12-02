@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261202.01 - テスト版 ver.20261130.08 の題名の出し分けを本番にも（両方＝「協力確認書のご確認と押印のお願い」／押印書類だけ＝「押印書類のご確認」／協力確認書だけ＝「協力確認書のご確認」。setHead・HEADS の1箇所）。読み込み中は「書類のご確認」 -->
 <!-- oshiin_kakunin ver.20261130.07 - 「確認だけ」のリンク：押印書類（oshiin_url）が無い行は、協力確認書の確認だけで終わる（見出し「協力確認書のご確認」、②押印書類の段階・書類ボタンなし、答えたら「ありがとうございました」）。押印を先に返してきた会社に、案シスの「協力確認書の確認テキスト」から送る用 -->
 <!-- oshiin_kakunin ver.20261130.06 - 返送の文言を「データのご返送をお願いします」に -->
 <!-- oshiin_kakunin ver.20261130.05 - 問い合わせ先に「または各市区町村」を足した -->
@@ -20,7 +21,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow">
-<title>押印書類のご確認</title>
+<title>書類のご確認</title>
 <style>
   :root { --primary: #1a56db; --success: #057a55; --error: #9b1c1c; --error-bg: #fef2f2; --error-border: #fecaca;
           --bg: #f0f4f8; --card: #ffffff; --text: #1a202c; --sub: #718096; --border: #e2e8f0; }
@@ -90,8 +91,8 @@
   <div class="header">
     <div class="office-name">大房行政書士法人</div>
     <div class="page-icon">🏢</div>
-    <h1>押印書類のご確認</h1>
-    <div class="subtitle">押印いただく書類を、こちらからご確認ください。</div>
+    <h1>書類のご確認</h1>
+    <div class="subtitle">こちらからご確認ください。</div>
   </div>
 
   <div id="loading" style="text-align:center;font-size:14px;color:var(--sub);padding:20px 0;">読み込んでいます…</div>
@@ -117,7 +118,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261130.07</div>
+  <div class="ver">oshiin_kakunin ver.20261202.01</div>
 </div>
 
 <script>
@@ -177,6 +178,24 @@ async function load(){
   render();
 }
 
+// ---- 題名（ver.20261202.01・テスト版 ver.20261130.08 と同じ）：リンクの中身で出し分ける。文言はここだけ ----
+//   both＝協力確認書と押印書類の両方（このページで協力確認書を聞いたとき。答えたあとも同じ題名のまま）
+//   doc ＝押印書類だけ（協力確認書を聞かないとき・前に答え済み）／kyo＝協力確認書だけ（押印書類の無い「確認だけ」のリンク）
+//   配列の1つ＝改行してよいかたまり（スマホで1文字だけ次の行に落ちないように、かたまりの間でだけ折り返す）
+var HEADS = {
+  both: [['協力確認書のご確認と', '押印のお願い'], ['① 協力確認書をご確認のあと、', '② 押印いただく書類をお開きください。']],
+  doc:  [['押印書類のご確認'], ['押印いただく書類を、', 'こちらからご確認ください。']],
+  kyo:  [['協力確認書のご確認'], ['協力確認書（共生施策の確認）について、', 'ご確認をお願いします。']]
+};
+var TITLE_TAIL = '';
+function headHtml(parts){ return parts.map(function(t){ return '<span style="display:inline-block;">' + esc(t) + '</span>'; }).join(''); }
+function setHead(hasDoc, asked){
+  var h = HEADS[!hasDoc ? 'kyo' : (asked ? 'both' : 'doc')];
+  document.querySelector('.header h1').innerHTML = headHtml(h[0]);
+  document.querySelector('.header .subtitle').innerHTML = headHtml(h[1]);
+  document.title = h[0].join('') + TITLE_TAIL;
+}
+
 // ---- 協力確認書のご案内（まだ分かっていない市区町村だけ）／押印書類 ----
 function render(){
   var k = META.kyoryoku || {}, box = $('kyoBox');
@@ -185,14 +204,11 @@ function render(){
   if(hasDoc) a.href = META.oshiin_url;
   a.classList.toggle('hidden', show || !hasDoc);
   // ver.20261130.07: 押印書類の無い「確認だけ」のリンク
-  if(!hasDoc){
-    document.querySelector('.header h1').textContent = '協力確認書のご確認'; document.title = '協力確認書のご確認';
-    document.querySelector('.header .subtitle').textContent = '協力確認書（共生施策の確認）について、ご確認をお願いします。';
-    $('how').innerHTML = '✅ <b>協力確認書のご確認、ありがとうございました。</b><br>ご入力いただいた内容は、大房行政書士法人で受け付けました。';
-  }
+  if(!hasDoc) $('how').innerHTML = '✅ <b>協力確認書のご確認、ありがとうございました。</b><br>ご入力いただいた内容は、大房行政書士法人で受け付けました。';
   $('how').classList.toggle('hidden', show);
   box.classList.toggle('hidden', !show);
   var asked = !!(META._asked || show); if(show) META._asked = true;
+  setHead(hasDoc, asked);
   $('steps').classList.toggle('hidden', !asked);
   $('st1').className = 's ' + (show ? 'cur' : 'done'); $('st1').textContent = show ? '① 協力確認書' : '✓ 協力確認書';
   $('st2').className = 's' + (show ? '' : ' cur');
