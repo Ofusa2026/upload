@@ -163,7 +163,7 @@ body.signed-view #step2 [data-i18n="s2_doclabel"],body.signed-view #btnToStep3,b
 <div class="header" style="position:relative;">
   <!-- ver.20261127.02: 顔写真のAIが動かないとき、スマホの中でおおよその判定（顔の数・大きさ・切れ・明るさ）をする -->
   <!-- ver.20261127.01: 意思確認（11/20の形・本人確認画面）を戻し、顔写真（AIがその場で写り方を判定）を追加 -->
-  <div class="header-logo">OFUSA 行政書士法人 <span style="opacity:.5;font-size:9px;">ver.20261127.02</span></div>
+  <div class="header-logo">OFUSA 行政書士法人 <span style="opacity:.5;font-size:9px;">ver.20261203.01</span></div>
   <div class="header-title" data-i18n="hdr_doc">サイン<ruby>書類<rt>しょるい</rt></ruby></div>
   <select id="langSel" onchange="applyLang(this.value)" aria-label="Language / 言語" style="position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;cursor:pointer;">
     <option value="ja">🌐 日本語</option>
@@ -563,7 +563,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
 });
 
 async function loadSignRequest(token){
-  console.log('%c OFUSA upload/sign.html ver.20261127.02 ', 'background:#1a1a2e;color:#fff;font-weight:bold;font-size:13px;border-radius:4px;padding:2px 6px;');
+  console.log('%c OFUSA upload/sign.html ver.20261203.01 ', 'background:#1a1a2e;color:#fff;font-weight:bold;font-size:13px;border-radius:4px;padding:2px 6px;');
   try{
     // ver.20261106.01: まず書類の一覧だけを読む（中身は見ている書類だけ1件ずつ読む＝開くときに15MBを待たない）。
     //   新しい仕組み（sign_get_meta）が無いときは、これまでどおり全部まとめて読む
@@ -1455,6 +1455,15 @@ async function _ensureDoc(i){
     var r=await _rpcRetry('sign_get_doc', { p_token: requestToken, p_idx: d.idx }, 4, 180000);
     if(!r || r.error || !r.data) throw (r && r.error) || new Error('load failed');
     d.pdf_base64=r.data.pdf_base64||null; d.html=r.data.html||null; d.signedView=!!r.data.signed;
+    // ver.20261203.01: PDFがファイル置き場（sign-docs）にあるときは、一時URLをもらって取ってくる
+    if(!d.pdf_base64 && !d.html && r.data.storage){
+      var fr=await sb.functions.invoke('sign-file',{ body:{ token: requestToken, idx: r.data.sidx, kind: r.data.kind } });
+      var fu=fr && fr.data && fr.data.url;
+      if(!fu) throw (fr && fr.error) || new Error('file url failed');
+      var resp=await fetch(fu);
+      if(!resp.ok) throw new Error('file download '+resp.status);
+      d.pdf_base64=bytesToB64(new Uint8Array(await resp.arrayBuffer()));
+    }
     if(!d.pdf_base64 && !d.html) throw new Error('empty');
     return d;
   })();
