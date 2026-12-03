@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin_test ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
 <!-- oshiin_kakunin_test ver.20261202.02 - 本番 ver.20261202.02 に合わせた：市区町村ごとの様式（独自の様式・電子申請）。仮データの鳥栖市を「独自の様式か電子申請（国の様式も可）」にした -->
 <!-- oshiin_kakunin_test ver.20261202.01 - 仮のリンク（example.com）を開ける見本に差し替え：押印書類＝docs/pdf/1_3_en.pdf、協力確認書（Word）＝新宿区の協力確認書の記載例PDF -->
 <!-- oshiin_kakunin_test ver.20261130.08 - 題名をリンクの中身で出し分け：両方＝「協力確認書のご確認と押印のお願い」／押印書類だけ＝「押印書類のご確認」／協力確認書だけ＝「協力確認書のご確認」（setHead・HEADS の1箇所）。読み込み中は「書類のご確認」 -->
@@ -116,7 +117,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin_test ver.20261202.02</div>
+  <div class="ver">oshiin_kakunin_test ver.20261203.01</div>
 </div></div>
 
 <script>
@@ -205,22 +206,17 @@ function setHead(hasDoc, asked){
 function kyoInfo(c){ var f = c.form || {}; return f.info_url || c.info_url || ''; }
 function kyoPlsHtml(c){
   var f = c.form || {}, k = f.kind || 'national', city = esc(c.city);
-  var word = c.word_url ? '<a href="' + esc(c.word_url) + '" target="_blank" rel="noopener">📄 協力確認書（Word・' + city + '長あて）をダウンロード</a>' : '';
   var own = f.form_url ? '<a href="' + esc(f.form_url) + '" target="_blank" rel="noopener">📄 ' + city + 'の協力確認書の様式</a>' : '';
   var onl = f.apply_url ? '<a href="' + esc(f.apply_url) + '" target="_blank" rel="noopener">🖥️ ' + city + 'の電子申請のページ</a>' : '';
   var h = '<div class="pls">協力確認書のご提出もお願いします（すでにご提出済みの場合は不要です）。';
-  if(k === 'national'){
-    h += (word ? '<br>' + word : '');
-  } else {
+  if(k !== 'national'){
     var how = k === 'own' ? city + 'は<b>独自の様式</b>でのご提出です。' : (k === 'online' ? city + 'は<b>電子申請</b>でのご提出です。' : city + 'は<b>独自の様式または電子申請</b>でのご提出です。');
     h += '<br>' + how;
     if((k === 'own' || k === 'own_online') && own) h += '<br>' + own;
     if((k === 'online' || k === 'own_online') && onl) h += '<br>' + onl;
-    if(!own && !onl) h += '<br>上の「' + city + 'の案内」から、様式・申請方法をご確認ください。';
-    if(f.accepts_national && word) h += '<br><span style="font-size:11.5px;">国の様式でも受け付けています：</span>' + word;
   }
   if(f.note) h += '<br><span style="font-size:11.5px;">' + esc(f.note) + '</span>';
-  h += '<br><span style="font-size:11.5px;">提出の方法（窓口・郵送・電子申請など）は市区町村によって異なります。上の案内でご確認ください。</span></div>';
+  h += '<br><span style="font-size:11.5px;">ご不明な点は、管轄の市区町村へお問い合わせください。</span></div>';
   return h;
 }
 
