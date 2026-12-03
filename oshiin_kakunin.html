@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
 <!-- oshiin_kakunin ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
 <!-- oshiin_kakunin ver.20261202.02 - 市区町村ごとの様式・提出方法（DB kyoryoku_city_forms → oshiin_upload_get の cities[].form）に対応：独自の様式・電子申請の市区町村は、その様式・申請ページを出す（国の様式も受け付けるならWordも出す）。案内リンクは表の info_url を優先 -->
 <!-- oshiin_kakunin ver.20261202.01 - テスト版 ver.20261130.08 の題名の出し分けを本番にも（両方＝「協力確認書のご確認と押印のお願い」／押印書類だけ＝「押印書類のご確認」／協力確認書だけ＝「協力確認書のご確認」。setHead・HEADS の1箇所）。読み込み中は「書類のご確認」 -->
@@ -120,7 +121,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261203.01</div>
+  <div class="ver">oshiin_kakunin ver.20261203.02</div>
 </div>
 
 <script>
@@ -244,6 +245,7 @@ function render(){
     + '<div style="margin-top:6px;"><a href="' + ISA_KYO_URL + '" target="_blank" rel="noopener">🔗 出入国在留管理庁の案内（制度・様式・記載例・Q&A）</a></div></div></details>'
     + '<div class="top"><span class="cnt">対象の市区町村：' + N + '件</span><span class="bar"><i style="width:' + Math.round(done / N * 100) + '%"></i></span><span class="prog">回答 ' + done + '/' + N + '</span></div>'
     + '<div style="font-size:12.5px;color:#92400e;">それぞれ、案内で<b>共生施策をご確認のうえ</b>チェックを入れ、<b>確認した日</b>をお知らせください。</div>'
+    + '<div style="font-size:11.5px;color:#92400e;margin-top:4px;">※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。</div>'
     + k.cities.map(function(c, i){
         var A = KYO_ANS[c.city], offs = (c.offices || []).filter(Boolean), ok = kyoOk(A);
         return '<div class="off' + (ok ? ' ok' : '') + '" data-ci="' + i + '">'

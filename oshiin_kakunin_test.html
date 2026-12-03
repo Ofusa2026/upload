@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin_test ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
 <!-- oshiin_kakunin_test ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
 <!-- oshiin_kakunin_test ver.20261202.02 - 本番 ver.20261202.02 に合わせた：市区町村ごとの様式（独自の様式・電子申請）。仮データの鳥栖市を「独自の様式か電子申請（国の様式も可）」にした -->
 <!-- oshiin_kakunin_test ver.20261202.01 - 仮のリンク（example.com）を開ける見本に差し替え：押印書類＝docs/pdf/1_3_en.pdf、協力確認書（Word）＝新宿区の協力確認書の記載例PDF -->
@@ -117,7 +118,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin_test ver.20261203.01</div>
+  <div class="ver">oshiin_kakunin_test ver.20261203.02</div>
 </div></div>
 
 <script>
@@ -247,6 +248,7 @@ function render(){
     + '<div style="margin-top:6px;"><a href="' + ISA_KYO_URL + '" target="_blank" rel="noopener">🔗 出入国在留管理庁の案内（制度・様式・記載例・Q&A）</a></div></div></details>'
     + '<div class="top"><span class="cnt">対象の市区町村：' + N + '件</span><span class="bar"><i style="width:' + Math.round(done / N * 100) + '%"></i></span><span class="prog">回答 ' + done + '/' + N + '</span></div>'
     + '<div style="font-size:12.5px;color:#92400e;">それぞれ、案内で<b>共生施策をご確認のうえ</b>チェックを入れ、<b>確認した日</b>をお知らせください。</div>'
+    + '<div style="font-size:11.5px;color:#92400e;margin-top:4px;">※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。</div>'
     + k.cities.map(function(c, i){
         var A = KYO_ANS[c.city], offs = (c.offices || []).filter(Boolean), ok = kyoOk(A);
         return '<div class="off' + (ok ? ' ok' : '') + '" data-ci="' + i + '">'
