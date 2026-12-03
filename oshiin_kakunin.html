@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261203.03 - まとめて押印リンクの「1人ずつ別々」（案シス ver.20261203.13）：persons[].url（お一人ずつの押印書類）があれば、押印書類のボタンを1人ずつ並べる（「◯◯ 様の押印書類を開く」）。協力確認書があるときは、答えたあとに並ぶ -->
 <!-- oshiin_kakunin ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
 <!-- oshiin_kakunin ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
 <!-- oshiin_kakunin ver.20261202.02 - 市区町村ごとの様式・提出方法（DB kyoryoku_city_forms → oshiin_upload_get の cities[].form）に対応：独自の様式・電子申請の市区町村は、その様式・申請ページを出す（国の様式も受け付けるならWordも出す）。案内リンクは表の info_url を優先 -->
@@ -117,11 +118,12 @@
       <div class="lbl">有効期限</div>
       <div id="expiry" style="font-weight:700;"></div>
       <a id="docLink" class="doc-link hidden" href="#" target="_blank" rel="noopener">📑 押印する書類を開く</a>
+      <div id="docLinks" class="hidden"></div>
     </div>
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261203.02</div>
+  <div class="ver">oshiin_kakunin ver.20261203.03</div>
 </div>
 
 <script>
@@ -224,7 +226,14 @@ function render(){
   var show = !!(k.show && (k.cities || []).length);
   var a = $('docLink'), hasDoc = !!(META.oshiin_url && /^https:\/\//.test(META.oshiin_url));
   if(hasDoc) a.href = META.oshiin_url;
-  a.classList.toggle('hidden', show || !hasDoc);
+  // ver.20261203.03: お一人ずつの押印書類（persons[].url）があれば、1人ずつボタンを並べる
+  var ml = (META.persons || []).filter(function(p){ return p && typeof p === 'object' && /^https:\/\//.test(String(p.url || '')); });
+  var multi = hasDoc && ml.length > 0;
+  a.classList.toggle('hidden', show || !hasDoc || multi);
+  var dl = $('docLinks');
+  dl.innerHTML = multi ? ml.map(function(p){ return '<a class="doc-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">📑 <span style="display:inline-block;">' + esc(p.name) + ' 様の</span><span style="display:inline-block;">押印書類を開く</span></a>'; }).join('') : '';
+  dl.classList.toggle('hidden', show || !multi);
+  if(multi) $('how').innerHTML = '① お一人ずつの「押印書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。';
   // ver.20261130.07: 押印書類の無い「確認だけ」のリンク
   if(!hasDoc) $('how').innerHTML = '✅ <b>協力確認書のご確認、ありがとうございました。</b><br>ご入力いただいた内容は、大房行政書士法人で受け付けました。';
   $('how').classList.toggle('hidden', show);
