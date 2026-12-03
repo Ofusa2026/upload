@@ -248,7 +248,7 @@ function render(){
     + '<div style="margin-top:6px;"><a href="' + ISA_KYO_URL + '" target="_blank" rel="noopener">🔗 出入国在留管理庁の案内（制度・様式・記載例・Q&A）</a></div></div></details>'
     + '<div class="top"><span class="cnt">対象の市区町村：' + N + '件</span><span class="bar"><i style="width:' + Math.round(done / N * 100) + '%"></i></span><span class="prog">回答 ' + done + '/' + N + '</span></div>'
     + '<div style="font-size:12.5px;color:#92400e;">それぞれ、案内で<b>共生施策をご確認のうえ</b>チェックを入れ、<b>確認した日</b>をお知らせください。</div>'
-    + '<div style="font-size:11.5px;color:#92400e;margin-top:4px;">※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。</div>'
+    + '<div style="font-size:11.5px;color:#92400e;margin-top:4px;">※市区町村の案内のリンクはAIで付けております。あくまでご参考としてご覧ください。</div>'
     + k.cities.map(function(c, i){
         var A = KYO_ANS[c.city], offs = (c.offices || []).filter(Boolean), ok = kyoOk(A);
         return '<div class="off' + (ok ? ' ok' : '') + '" data-ci="' + i + '">'
