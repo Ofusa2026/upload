@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261204.02: 案内モード（?guide=1、またはURLに会社・フォルダの指定が無いとき）：どの会社にも渡せる「国交省書類のご案内」。書類ごとの説明・取得先・見本・リンクを開いた状態で並べ、アップロード欄・送信ボタンは出さない。書類ごとのリンクのボタンを追加（KOKKO_DOC_META の links） -->
 <!-- ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <!-- ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） -->
 <!-- ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す -->
@@ -261,6 +262,10 @@
   }
   .status-msg.success { background: var(--success-bg); border: 1.5px solid var(--success-border); color: var(--success); }
   .status-msg.error { text-align:left; background: var(--error-bg); border: 1.5px solid var(--error-border); color: var(--error); }
+  /* ver.20261204.02: 案内モード */
+  body.kk-guide .field-body, body.kk-guide .chevron, body.kk-guide .field-status, body.kk-guide #uplSummary, body.kk-guide #uplStickyBar,
+  body.kk-guide #kokkoIdInput, body.kk-guide #kokkoPwInput, body.kk-guide #kokkoIdpwSave, body.kk-guide #kokkoIdpwMsg, body.kk-guide #kokkoIdpwBox label, body.kk-guide #kokkoLoginOk { display:none !important; }
+  .kk-guide-intro{margin:0 0 14px;padding:12px 14px;border:1.5px solid #c7d2fe;border-radius:12px;background:#eef2ff;font-size:12.5px;line-height:1.85;color:#1e293b;}
 </style>
 </head>
 <body>
@@ -466,6 +471,8 @@ async function notifyUploadToSystem(fileCount, companyId, companyName) {
 
 const urlParams = new URLSearchParams(window.location.search);
 const FOLDER_ID = urlParams.get('folder') || '';
+// ver.20261204.02: 案内モード＝会社に依存しない「国交省書類のご案内」（アップロードはしない）
+const GUIDE_MODE = urlParams.get('guide') === '1' || (!FOLDER_ID && !urlParams.get('company') && !urlParams.get('docs'));
 // ===== ver.20261003.01: アップロードできない理由の判定・表示 =====
 var UPL_MAX_FILE_MB = 25;   // 1ファイルの上限目安（送信サーバーの受付量）
 var UPL_MAX_TOTAL_MB = 30;  // 1回でまとめて送る合計の上限目安
@@ -850,7 +857,7 @@ function buildFieldRow(key, docsMap) {
 
   row.appendChild(header);
   row.appendChild(body);
-  if (hasFile) row.classList.add('open');
+  if (hasFile || GUIDE_MODE) row.classList.add('open');
   return row;
 }
 
@@ -877,7 +884,8 @@ const KOKKO_DOC_META = {
     name:'履歴事項全部証明書（※個人事業主の場合は住民票）',
     sample:'kokko_01_tokibo.png',
     desc:'3か月以内に発行されたもの。\n（個人事業主の場合は住民票。住民票は「本籍地の記載あり・マイナンバーの記載なし」のもの）',
-    place:'法務局'
+    place:'法務局（全国どこの法務局でも取れます）。オンライン請求（登記ねっと）なら郵送で受け取れます。',
+    links:[['登記・供託オンライン申請システム（登記ねっと）','https://www.touki-kyoutaku-online.moj.go.jp/']]
   },
   '1. 住民票（代表者）': {
     name:'代表者の住民票（※個人事業主）',
@@ -889,38 +897,44 @@ const KOKKO_DOC_META = {
     name:'建設業許可証の写し',
     sample:'kokko_02_kensetsu_kyoka.png',
     desc:'有効期限内のもの。',
-    place:'会社にて保管があるもの。管轄の行政庁（都道府県や地方整備局）から発行されたもの。'
+    place:'会社にて保管があるもの。管轄の行政庁（都道府県や地方整備局）から発行されたもの。',
+    links:[['建設業者・宅建業者等企業情報検索システム（許可の確認）','https://etsuran2.mlit.go.jp/TAKKEN/kensetuKensaku.do']]
   },
   '3. 標準報酬決定通知書': {
     name:'健康保険・厚生年金保険被保険者標準報酬決定通知書の写し',
     sample:'kokko_03_hyojun_hoshu.png',
     desc:'日本年金機構より郵送される、全員分の「健康保険・厚生年金保険被保険者標準報酬決定通知書」の写し。\n提出時のお願い：\n①被保険者整理番号にマスキング（その他の部分はマスキングしないでください）\n②氏名の横に職員種別を記入\n＜日本人＞短時間労働者「パ」／非常勤役員「非」／常勤フルタイムは記載不要\n＜外国人＞全員在留資格を記載（技能実習生「実」／特定活動「特」／その他はその在留資格）\n\n【個人事業主の方へ】雇用状況によって提出書類が変わります：\n・従業員5人以上（社会保険適用）→ 上記の標準報酬決定通知書の写し\n・従業員4人以下 → 「雇用保険被保険者台帳」の写し\n・一人親方（雇用なし）→ 「確定申告書」の写し（税務署の受付印あり、または電子申請の受付画面のプリントアウト付き）',
-    place:'会社にて保管があるもの。毎年8〜9月頃に届く最新の書類をご提出ください。'
+    place:'会社にて保管があるもの。毎年8〜9月頃に届く最新の書類をご提出ください。なくした場合は、管轄の年金事務所に再交付を依頼できます。',
+    links:[['日本年金機構（全国の年金事務所）','https://www.nenkin.go.jp/section/soudan/index.html']]
   },
   '4. キャリアアップID': {
     name:'建設キャリアアップシステムの事業者IDを確認する書類',
     sample:'kokko_04_ccus_id.png', slow:true,
     desc:'建設キャリアアップシステムの事業者IDを確認できる書類。\n・はがき「事業者情報登録完了のおしらせについて」\n・メール「事業者情報新規登録完了「事業者ID」のおしらせ」写し\nのどちらか。\n※初期パスワードには必ずマスキングをしてください。\n上記2点が無い場合はログイン画面でも代用可。',
-    place:'登録完了後、CCUSより登録住所・アドレスに事業者IDのお知らせ（はがき・メール）が届きます。未登録の場合：https://www.ccus.jp/p/application'
+    place:'登録完了後、CCUSより登録住所・アドレスに事業者IDのお知らせ（はがき・メール）が届きます。未登録の場合：https://www.ccus.jp/p/application',
+    links:[['建設キャリアアップシステム','https://www.ccus.jp/']]
   },
   '5. 会員証明書': {
     name:'特定技能外国人受入事業実施法人（JACまたは全中連）に加入していることを証する書類（加入証明書）',
     sample:'kokko_05_kaiin_shomei.png', slow:true,
     desc:'特定技能外国人受入事業実施法人（JACまたは全中連）に加入していることを証する書類（加入証明書）。\nJAC正会員または賛助会員に所属している必要があります。\n・JAC賛助会員（年会費24万円）\n・JAC会員団体の会員（例：全中連 年会費84,000円 など）',
-    place:'入会手続き完了後、入会先から加入証明書が発行されます。JAC：https://jac-skill.or.jp/membership.php ／ 全中連：https://zenchuren-group.jp/foreign-worker/'
+    place:'入会手続き完了後、入会先から加入証明書が発行されます。JAC：https://jac-skill.or.jp/membership.php ／ 全中連：https://zenchuren-group.jp/foreign-worker/',
+    links:[['全中連の入会申込みページ','https://zenchuren-group.jp/foreign-worker/application/'],['JAC 入会案内','https://jac-skill.or.jp/membership.php']]
   },
   '7. 求人票': {
     name:'ハローワークの求人票',
     sample:'kokko_07_kyujin.png?v=20261110', slow:true,
     mihon:{ pdf:'kokko_07_kyujin_mihon.pdf', check:'kokko_07_kyujin_check.png', label:'記入見本（PDF）' },   // ver.20261110.02: 記入見本とチェックリスト（samples/ に置いてある）
     desc:'ハローワークの求人票。記入見本（PDF）を参考に求人票を出してください。\n・直近1年以内のもの\n・フルタイムかつ建築・土木の作業員で、特定技能外国人と同じ職種の募集であること\n・求人を出していない場合は新しく求人を出して提出\n・求人番号が掲載されているもの\n・「プレビュー」「無効」表記は不可',
-    place:'管轄のハローワーク。ハローワークインターネットサービスでオンライン作成も可：https://www.hellowork.mhlw.go.jp/'
+    place:'管轄のハローワーク。ハローワークインターネットサービスでオンライン作成も可：https://www.hellowork.mhlw.go.jp/',
+    links:[['ハローワークインターネットサービス（求人者マイページ）','https://www.hellowork.mhlw.go.jp/']]
   },
   '9. 就業規則および賃金規程': {
     name:'就業規則・賃金規定',
     sample:'kokko_09_shugyo_kisoku.png', cond:'shugyo',
     desc:'常勤職員数が10人以上の場合に提出が必須です。\n就業規則とは別に賃金規定や退職金規定がある場合はそれらもご提出ください。',
-    place:'会社にて保管があるもの。労働基準監督署の受付印のあるものをご提出ください。'
+    place:'会社にて保管があるもの。労働基準監督署の受付印のあるものをご提出ください。電子申請で出した場合は、到達の控えを印刷してください。',
+    links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/']]
   },
   '10. 賃金台帳': {
     name:'特定技能外国人と同等の技能を有する日本人の賃金台帳',
@@ -939,13 +953,15 @@ const KOKKO_DOC_META = {
     name:'36協定届出書',
     sample:'kokko_13_36kyotei.png', cond:'jikangai',
     desc:'時間外労働がある場合に提出が必須です。\n・労働基準監督署に提出し、受領印のあるもの\n・有効期限内のもの',
-    place:'会社にて保管があるもの（労働基準監督署に提出したもの）。'
+    place:'会社にて保管があるもの（労働基準監督署に提出したもの）。電子申請で出した場合は、受付の控えを印刷してください。',
+    links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/']]
   },
   '14. 年間カレンダー': {
     name:'変形労働時間制に関する協定届出書・労使協定書・年間カレンダー',
     sample:'', cond:'henkei',
     desc:'1年単位の変形労働時間制を採用している場合に、変形労働届出書・変形労働労使協定書・年間カレンダーの3点をご提出ください。\n・労働基準監督署に提出し、受領印のあるもの\n・有効期限内のもの',
-    place:'会社にて保管があるもの（労働基準監督署に提出したもの）。'
+    place:'会社にて保管があるもの（労働基準監督署に提出したもの）。電子申請で出した場合は、受付の控えを印刷してください。',
+    links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/']]
   }
 };
 
@@ -1116,6 +1132,7 @@ function buildAllFields() {
       const descEl = document.createElement('div');
       descEl.style.cssText = 'font-size:11px;color:#475569;font-weight:400;margin-top:5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;';
       var _t = meta.desc;
+      if (GUIDE_MODE && d.l === '11. 経歴書') _t = _t.replace(/\n・下の「✍ 入力して経歴書を作る」[^\n]*/, '\n・下のWordのひな形で作れます。貴社専用のアップロードページでは、質問に答えるだけで経歴書（PDF）を作れます。');
       if (meta.place) _t += '\n【取得先】' + meta.place;
       // HTMLエスケープしてからURLを<a>に変換（XSS対策・URLはクリックで開ける）
       var _esc = _t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1131,7 +1148,7 @@ function buildAllFields() {
       const fWrap = document.createElement('div');
       fWrap.style.cssText = 'margin-top:6px;';
       // ver.20261109.01: 経歴書は入力して作れる（おすすめ）
-      if (d.l === '11. 経歴書') {
+      if (d.l === '11. 経歴書' && !GUIDE_MODE) {   // 案内モードは提出先が無いので、ひな形だけ
         const kBtn = document.createElement('button');
         kBtn.type = 'button';
         kBtn.style.cssText = 'display:inline-block;background:#059669;color:#fff;font-size:12px;font-weight:800;border:none;border-radius:6px;padding:7px 13px;margin:0 6px 6px 0;cursor:pointer;line-height:1.4;';
@@ -1146,6 +1163,20 @@ function buildAllFields() {
       fBtn.textContent = '📝 ' + (meta.form.label || '様式') + 'をダウンロード';
       fWrap.appendChild(fBtn);
       labelEl.appendChild(fWrap);
+    }
+
+    // ver.20261204.02: 書類ごとのリンク（取得先・申込みページ）をボタンで出す
+    if (meta && Array.isArray(meta.links) && meta.links.length && labelEl) {
+      const lWrap = document.createElement('div');
+      lWrap.style.cssText = 'margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;';
+      meta.links.forEach(function(lk){
+        const a = document.createElement('a'); a.href = lk[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.style.cssText = 'display:inline-block;background:#fff;color:#1d4ed8;border:1.5px solid #93c5fd;font-size:11.5px;font-weight:800;border-radius:6px;padding:5px 11px;text-decoration:none;line-height:1.4;';
+        a.textContent = '🔗 ' + lk[0];
+        a.onclick = function(ev){ ev.stopPropagation(); };
+        lWrap.appendChild(a);
+      });
+      labelEl.appendChild(lWrap);
     }
 
     // 見本画像（折りたたみ）
@@ -1355,7 +1386,7 @@ function _uplOffPaint(){
   });
 }
 function _uplOffStart(){
-  if(_uplOffAsked || !COMPANY_ID) return; _uplOffAsked = true;
+  if(_uplOffAsked || !COMPANY_ID || GUIDE_MODE) return; _uplOffAsked = true;
   _uplOffPost({ labels:_uplOffLabels() }).then(function(r){
     if(!r || !r.ok) return;
     if(r.hasAddr === false){ _uplOffGate(); return; }
@@ -1414,7 +1445,45 @@ function uplAgSkip(){ _uplAgClose(); }
   var _orig = buildAllFields;
   buildAllFields = function(){ var r = _orig.apply(this, arguments); try{ if(_uplOff) _uplOffPaint(); else _uplOffStart(); }catch(e){} return r; };
 })();
+// ===== ver.20261204.02: 案内モード（会社に依存しない「国交省書類のご案内」）=====
+//   ・どの会社にも同じURLを渡せる（?guide=1）。書類は KOKKO_DOCS_DEFAULT（弊社作成の書類は「弊社作成」と出す）
+//   ・書類ごとの説明・取得先・見本・リンクは KOKKO_DOC_META をそのまま使う（アップロード画面と同じ中身）
+//   ・アップロード欄・送信ボタン・提出状況・ID/パスワードの入力欄は出さない（アップロードは会社ごとの専用URLで）
+function _kokkoGuideInit(){
+  document.body.classList.add('kk-guide');
+  document.title = '国交省書類のご案内（建設特定技能受入計画）';
+  var h1 = document.querySelector('.header h1'); if (h1) h1.textContent = '国交省書類のご案内';
+  var ic = document.querySelector('.header .page-icon'); if (ic) ic.textContent = '📘';
+  var st = document.querySelector('.header .subtitle'); if (st) st.innerHTML = '国交省申請（建設特定技能受入計画）に必要な書類と、<br>それぞれの取り方をご案内します';
+  ['submitBtn','progressWrap','statusMsg'].forEach(function(id){ var el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  var fl = document.getElementById('fieldsList');
+  if (fl) {
+    var intro = document.createElement('div');
+    intro.className = 'kk-guide-intro';
+    intro.innerHTML = '<div style="font-weight:800;color:#0f2040;margin-bottom:6px;">📋 はじめにお読みください</div>'
+      + '・<b>すべての書類が揃わないと申請できません。</b><br>'
+      + '・<span style="color:#b45309;font-weight:800;">★</span> は取得にお時間がかかる書類です。お早めにご準備ください（取り寄せを待つ間に、ほかの書類の有効期限が切れて再度ご依頼することがあります）。<br>'
+      + '・「弊社作成」の書類は、大房行政書士法人で作成します（ご準備は不要です）。<br>'
+      + '・書類のご提出（アップロード）は、担当者からお送りする<b>貴社専用のURL</b>からお願いいたします。';
+    var fb = document.getElementById('kokkoFilterBox');
+    (fb||fl).parentNode.insertBefore(intro, fb||fl);
+  }
+  // 外国人就労管理システム：入力欄は出さず、登録方法だけ
+  var box = document.getElementById('kokkoIdpwBox');
+  if (box) {
+    box.style.display = 'block';
+    if (fl) { box.style.marginTop = '14px'; fl.parentNode.insertBefore(box, fl.nextSibling); }   // 書類の一覧のあとに出す
+    var note = document.getElementById('kokkoIdpwNote');
+    if (note) note.innerHTML = 'すでにお持ちの場合は、ログインID・パスワードを担当者へお知らせください。<br>まだお持ちでない場合は、下記の手順でご登録ください。';
+    var how = document.getElementById('kokkoIdpwHowto'); if (how) { how.style.display = 'block'; how.open = true; }
+  }
+  DOCS_LIST = KOKKO_DOCS_DEFAULT.map(function(n){ var of = _kokkoIsOfusaDoc(n); var cd = !!(KOKKO_DOC_META[n] && KOKKO_DOC_META[n].cond); return { l:n, r:(of||cd)?0:1, t:'normal', done:of, st:of?'ofusa':'', note:cd?'該当する場合のみご提出ください（上の質問で「いいえ」なら不要です）':'' }; });
+  USE_NEW_DOCS = true;
+  buildKokkoFilters();
+  buildAllFields();
+}
 (async function _initDocsAndBuild(){
+  if (GUIDE_MODE) { _kokkoGuideInit(); return; }   // ver.20261204.02: 案内モード
   _uplShowLoading('書類の一覧を読み込んでいます…');   // ver.20261113.01
   try { await _loadDocsFromCache(); } catch(e){ console.warn('_initDocsAndBuild err:', e); }
   // ver.20261021.01: キャッシュもURLの書類指定も無ければ、標準の国交省書類で組み立てる
