@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261204.06: 案内モードに［印刷する］ボタンも追加（中身は［PDFで保存］と同じ印刷用の一覧。印刷画面でプリンターを選べば紙に出る） -->
 <!-- ver.20261204.05: 案内モードに［PDFで保存］：全書類（ID・パスワード／説明／取得先／見本）を1つの印刷用ページにして印刷画面を開く。「PDFに保存」で保存すればリンクもクリックできる。紙でも分かるようリンクの横にURLも出す -->
 <!-- ver.20261204.04: 案内モード：外国人就労管理システムのID・パスワードを「必須」として一番上に（パソコン＝左の一覧の先頭・最初に開く／スマホ＝質問と書類の一覧の前） -->
 <!-- ver.20261204.03: 案内モード（?guide=1）のパソコン用の画面：左に書類の一覧（はじめの質問つき）、右に選んだ書類の説明（どんな書類・どこで取れる・取得先のボタン・見本を大きく）、前後の書類へ移るボタン。幅900px未満（スマホ）は今までどおり -->
@@ -1559,7 +1560,7 @@ function _kokkoGuideInit(){
     var fb = document.getElementById('kokkoFilterBox');
     (fb||fl).parentNode.insertBefore(intro, fb||fl);
     var pb = document.createElement('div'); pb.style.cssText='text-align:center;margin:0 0 14px;';
-    pb.innerHTML = '<button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button>';   // ver.20261204.05
+    pb.innerHTML = '<button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button> <button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">🖨️ 印刷する</button>';   // ver.20261204.05
     intro.parentNode.insertBefore(pb, intro.nextSibling);
   }
   // 外国人就労管理システム：入力欄は出さず、登録方法だけ
@@ -1608,7 +1609,7 @@ function _kpRender(){
     return '<button class="kp-item'+(n===_kpSel?' on':'')+(off?' off':'')+'" onclick="kpPick(\''+_kpEsc(n).replace(/'/g,"\\'")+'\')"><span class="kp-no">'+_kpNo(n)+'</span><span class="kp-nm">'+_kpEsc(_kpShort(n))+'</span>'+(off?_kpTags(n):(KOKKO_DOC_META[n]&&KOKKO_DOC_META[n].slow?'<span class="kp-tag slow">★</span>':''))+'</button>'; }).join('')
 ;
   root.innerHTML =
-    '<div class="kp-head"><div class="kp-wrap"><button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
+    '<div class="kp-head"><div class="kp-wrap"><button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()" style="margin-left:8px;">🖨️ 印刷する</button><button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
     + '<div class="kp-sub">国交省申請（建設特定技能受入計画）に必要な書類と、それぞれの取り方をご案内します。左の一覧から書類を選んでください。</div>'
     + '<div class="kp-notes">'
     + '<div class="kp-note"><b>すべての書類が揃わないと</b>申請できません。</div>'
