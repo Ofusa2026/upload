@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261204.05: 案内モードに［PDFで保存］：全書類（ID・パスワード／説明／取得先／見本）を1つの印刷用ページにして印刷画面を開く。「PDFに保存」で保存すればリンクもクリックできる。紙でも分かるようリンクの横にURLも出す -->
 <!-- ver.20261204.04: 案内モード：外国人就労管理システムのID・パスワードを「必須」として一番上に（パソコン＝左の一覧の先頭・最初に開く／スマホ＝質問と書類の一覧の前） -->
 <!-- ver.20261204.03: 案内モード（?guide=1）のパソコン用の画面：左に書類の一覧（はじめの質問つき）、右に選んだ書類の説明（どんな書類・どこで取れる・取得先のボタン・見本を大きく）、前後の書類へ移るボタン。幅900px未満（スマホ）は今までどおり -->
 <!-- ver.20261204.02: 案内モード（?guide=1、またはURLに会社・フォルダの指定が無いとき）：どの会社にも渡せる「国交省書類のご案内」。書類ごとの説明・取得先・見本・リンクを開いた状態で並べ、アップロード欄・送信ボタンは出さない。書類ごとのリンクのボタンを追加（KOKKO_DOC_META の links） -->
@@ -324,11 +325,40 @@
   .kp-nav{display:flex;justify-content:space-between;margin-top:26px;border-top:1px solid #e2e8f0;padding-top:16px;}
   .kp-nav button{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;color:#0f2040;}
   .kp-nav button:disabled{opacity:.35;cursor:default;}
+  /* ver.20261204.05: 案内モードのPDF出力（印刷用の一覧。リンクはPDFでもクリックできる） */
+  #kkPrint{display:none;}
+  .kk-pdf-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0f2040;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;}
+  .kp-head .kk-pdf-btn{float:right;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:12mm 12mm;}
+    body{background:#fff !important;padding:0 !important;display:block !important;}
+    body > *:not(#kkPrint){display:none !important;}
+    #kkPrint{display:block !important;font-family:sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  .kq-h{border-bottom:3px solid #0f2040;padding-bottom:8px;margin-bottom:10px;}
+  .kq-h .o{font-size:10px;color:#64748b;}
+  .kq-h h1{font-size:20px;margin:2px 0;color:#0f2040;}
+  .kq-h .s{font-size:11px;color:#475569;}
+  .kq-notes{font-size:10.5px;line-height:1.7;background:#eef2ff;border:1px solid #c7d2fe;border-radius:6px;padding:8px 10px;margin-bottom:10px;}
+  .kq-qs{font-size:10.5px;line-height:1.7;background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:8px 10px;margin-bottom:12px;}
+  .kq-doc{break-inside:avoid;page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:6px;padding:9px 11px;margin-bottom:8px;display:flex;gap:12px;}
+  .kq-doc .l{flex:1;min-width:0;}
+  .kq-doc .r{flex:0 0 150px;text-align:center;}
+  .kq-doc .r img{max-width:150px;max-height:150px;object-fit:contain;border:1px solid #e2e8f0;border-radius:4px;}
+  .kq-t{font-size:13.5px;font-weight:800;color:#0f2040;margin-bottom:3px;}
+  .kq-t .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:#0f2040;color:#fff;text-align:center;font-size:10.5px;margin-right:6px;padding:0 4px;}
+  .kq-tag{display:inline-block;font-size:9px;font-weight:800;border-radius:9px;padding:0 6px;margin-left:4px;vertical-align:2px;}
+  .kq-sub{font-size:10px;font-weight:800;color:#1a56db;margin-top:4px;}
+  .kq-b{font-size:10.5px;line-height:1.65;white-space:pre-wrap;}
+  .kq-b a,.kq-lk a{color:#1d4ed8;text-decoration:underline;word-break:break-all;}
+  .kq-lk{font-size:10.5px;line-height:1.7;}
+  .kq-ofusa{opacity:.75;}
   .kk-guide-intro{margin:0 0 14px;padding:12px 14px;border:1.5px solid #c7d2fe;border-radius:12px;background:#eef2ff;font-size:12.5px;line-height:1.85;color:#1e293b;}
 </style>
 </head>
 <body>
 <div id="kkPc"></div>
+<div id="kkPrint"></div>
 <div class="card">
   <div class="header">
     <div class="office-name">大房行政書士法人</div>
@@ -1528,6 +1558,9 @@ function _kokkoGuideInit(){
       + '・書類のご提出（アップロード）は、担当者からお送りする<b>貴社専用のURL</b>からお願いいたします。';
     var fb = document.getElementById('kokkoFilterBox');
     (fb||fl).parentNode.insertBefore(intro, fb||fl);
+    var pb = document.createElement('div'); pb.style.cssText='text-align:center;margin:0 0 14px;';
+    pb.innerHTML = '<button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button>';   // ver.20261204.05
+    intro.parentNode.insertBefore(pb, intro.nextSibling);
   }
   // 外国人就労管理システム：入力欄は出さず、登録方法だけ
   var box = document.getElementById('kokkoIdpwBox');
@@ -1575,7 +1608,7 @@ function _kpRender(){
     return '<button class="kp-item'+(n===_kpSel?' on':'')+(off?' off':'')+'" onclick="kpPick(\''+_kpEsc(n).replace(/'/g,"\\'")+'\')"><span class="kp-no">'+_kpNo(n)+'</span><span class="kp-nm">'+_kpEsc(_kpShort(n))+'</span>'+(off?_kpTags(n):(KOKKO_DOC_META[n]&&KOKKO_DOC_META[n].slow?'<span class="kp-tag slow">★</span>':''))+'</button>'; }).join('')
 ;
   root.innerHTML =
-    '<div class="kp-head"><div class="kp-wrap"><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
+    '<div class="kp-head"><div class="kp-wrap"><button type="button" class="kk-pdf-btn" onclick="kkPrintPdf()">📄 PDFで保存</button><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
     + '<div class="kp-sub">国交省申請（建設特定技能受入計画）に必要な書類と、それぞれの取り方をご案内します。左の一覧から書類を選んでください。</div>'
     + '<div class="kp-notes">'
     + '<div class="kp-note"><b>すべての書類が揃わないと</b>申請できません。</div>'
@@ -1619,6 +1652,48 @@ function _kpDetail(n){
 function kpPick(n){ _kpSel=n; _kpRender(); var m=document.getElementById('kpMain'); if(m && m.getBoundingClientRect().top<0) window.scrollTo({top:0,behavior:'smooth'}); }
 function kpSetQ(id,v){ setKokkoFilter(id,v); }
 function _kpSync(){ var on = window.innerWidth >= 900; document.body.classList.toggle('kk-pc', on); if(on) _kpRender(); }
+
+// ===== ver.20261204.05: 案内モードのPDF出力 =====
+//   ・［PDFで保存］→ 印刷用の一覧（全書類＋見本）を組んで window.print()。ブラウザの「PDFに保存」で保存すると、リンクはPDFでもクリックできる
+//   ・紙に印刷しても分かるよう、リンクは名前の横にURLも出す
+function _kqTag(t,bg,fg){ return '<span class="kq-tag" style="background:'+bg+';color:'+fg+';">'+t+'</span>'; }
+function _kqBuild(){
+  var docs=_kpDocs(), h='';
+  h+='<div class="kq-h"><div class="o">大房行政書士法人</div><h1>国交省書類のご案内</h1><div class="s">国交省申請（建設特定技能受入計画）に必要な書類と、それぞれの取り方をご案内します。</div></div>';
+  h+='<div class="kq-notes">・<b>すべての書類が揃わないと申請できません。</b><br>・<b>★</b> は取得にお時間がかかる書類です。お早めにご準備ください。<br>・「弊社作成」の書類は、大房行政書士法人で作成します（ご準備は不要です）。<br>・書類のご提出（アップロード）は、担当者からお送りする<b>貴社専用のURL</b>からお願いいたします。</div>';
+  h+='<div class="kq-qs"><b>該当する場合のみ必要な書類</b><br>'+KOKKO_FILTERS.map(function(f){ return '・'+_kpEsc(f.q)+' →「はい」なら <b>'+f.targets.map(function(t){return _kpEsc(t);}).join('・')+'</b> が必要'; }).join('<br>')+'</div>';
+  var reg='https://gaikokujin-shuro.keg.jp/gjsk_1.0.0/GK1010_0010?systemKbnFlag=1';
+  h+='<div class="kq-doc"><div class="l"><div class="kq-t"><span class="n" style="background:#dc2626;">必須</span>外国人就労管理システムのID・パスワード</div>'
+    +'<div class="kq-b">すでにお持ちの場合は、ログインID・パスワードを担当者へお知らせください。\nまだお持ちでない場合は、下記の手順でご登録ください。\n1. 登録ページを開き、「仮利用者登録」より、ログインIDの設定をお願いいたします。\n2. 入力したメールアドレスへ通知が届きます。そちらから、パスワードの設定をお願いいたします。</div>'
+    +'<div class="kq-sub">登録ページ</div><div class="kq-lk"><a href="'+reg+'">外国人就労管理システム（仮利用者登録・ログイン）</a><br><a href="'+reg+'">'+reg+'</a></div></div></div>';
+  docs.forEach(function(n){
+    var m=KOKKO_DOC_META[n]||{}, of=_kokkoIsOfusaDoc(n);
+    var tags = of?_kqTag('弊社作成','#ede9fe','#6d28d9'):((m.cond?_kqTag('該当時のみ','#e0f2fe','#0369a1'):_kqTag('必須','#fee2e2','#b91c1c'))+(m.slow?_kqTag('★ 時間がかかる','#fef3c7','#b45309'):''));
+    var t='<div class="kq-t"><span class="n">'+_kpNo(n)+'</span>'+_kpEsc(_kpShort(n))+tags+'</div>';
+    if(of){ h+='<div class="kq-doc kq-ofusa"><div class="l">'+t+'<div class="kq-b">大房行政書士法人で作成します（ご準備は不要です）。</div></div></div>'; return; }
+    var b='';
+    if(m.name) b+='<div class="kq-b" style="color:#64748b;">正式名称：'+_kpEsc(m.name)+'</div>';
+    if(m.desc) b+='<div class="kq-sub">どんな書類？</div><div class="kq-b">'+_kpLink(m.desc)+'</div>';
+    if(m.place) b+='<div class="kq-sub">どこで取れる？</div><div class="kq-b">'+_kpLink(m.place)+'</div>';
+    var lk=(m.links||[]).map(function(l){ return '<a href="'+_kpEsc(l[1])+'">'+_kpEsc(l[0])+'</a>　<a href="'+_kpEsc(l[1])+'">'+_kpEsc(l[1])+'</a>'; });
+    if(m.form&&m.form.file){ var fu=KOKKO_SAMPLE_BASE.replace(/samples\/$/,'')+m.form.file; lk.push('<a href="'+_kpEsc(fu)+'">'+_kpEsc(m.form.label||'様式')+'（ダウンロード）</a>　<a href="'+_kpEsc(fu)+'">'+_kpEsc(fu)+'</a>'); }
+    if(lk.length) b+='<div class="kq-sub">取得先・申込みページ</div><div class="kq-lk">'+lk.join('<br>')+'</div>';
+    var u=_kokkoSampleUrl(n);
+    h+='<div class="kq-doc"><div class="l">'+t+b+'</div>'+(u?'<div class="r"><div style="font-size:9px;color:#64748b;">見本</div><a href="'+_kpEsc(u)+'"><img src="'+_kpEsc(u)+'" alt="見本"></a></div>':'')+'</div>';
+  });
+  h+='<div style="font-size:9.5px;color:#64748b;margin-top:8px;">このご案内のページ：<a href="https://ofusa2026.github.io/upload/kokko_dataup.html?guide=1">https://ofusa2026.github.io/upload/kokko_dataup.html?guide=1</a>　／　大房行政書士法人</div>';
+  return h;
+}
+function kkPrintPdf(){
+  var el=document.getElementById('kkPrint'); if(!el) return;
+  el.innerHTML=_kqBuild();
+  var imgs=[].slice.call(el.querySelectorAll('img'));
+  var done=0, fired=false;
+  function go(){ if(fired) return; fired=true; setTimeout(function(){ window.print(); },100); }
+  if(!imgs.length) return go();
+  imgs.forEach(function(im){ if(im.complete) { if(++done>=imgs.length) go(); } else { im.onload=im.onerror=function(){ if(++done>=imgs.length) go(); }; } });
+  setTimeout(go, 4000);   // 画像が来なくても4秒で印刷する
+}
 (async function _initDocsAndBuild(){
   if (GUIDE_MODE) { _kokkoGuideInit(); return; }   // ver.20261204.02: 案内モード
   _uplShowLoading('書類の一覧を読み込んでいます…');   // ver.20261113.01
