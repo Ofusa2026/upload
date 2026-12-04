@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261204.01 - WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <!-- oshiin_kakunin ver.20261203.03 - まとめて押印リンクの「1人ずつ別々」（案シス ver.20261203.13）：persons[].url（お一人ずつの押印書類）があれば、押印書類のボタンを1人ずつ並べる（「◯◯ 様の押印書類を開く」）。協力確認書があるときは、答えたあとに並ぶ -->
 <!-- oshiin_kakunin ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
 <!-- oshiin_kakunin ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
@@ -123,7 +124,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261203.03</div>
+  <div class="ver">oshiin_kakunin ver.20261204.01</div>
 </div>
 
 <script>
@@ -312,6 +313,107 @@ async function kyoAck(){
   }
 }
 load();
+</script>
+<!-- ver.20261204.WX: WeChat（微信）・WeCom（企業微信）の中で開いたとき用 -->
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  if (!/MicroMessenger|wxwork/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  // 1) Androidの微信は、accept に種類を並べると「ファイル」が選べない・何も開かないことがある。
+  //    微信の中だけ「すべてのファイル」にして、写真・アルバム・ファイルを全部選べるようにする。
+  //    （JPG・PNG・PDF 以外は、選んだ後の今までのチェックで止まる）
+  function relax(el){ if (el && el.tagName === 'INPUT' && el.type === 'file' && el.accept !== '*/*') { el.setAttribute('data-wx-accept', el.accept || ''); el.accept = '*/*'; } }
+  if (isAndroid) {
+    document.addEventListener('click', function(e){ relax(e.target); }, true);
+    try {
+      new MutationObserver(function(ms){
+        ms.forEach(function(m){ (m.addedNodes||[]).forEach(function(n){
+          if (n.nodeType !== 1) return;
+          relax(n);
+          if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('input[type=file]'), relax);
+        }); });
+      }).observe(document.documentElement, {childList:true, subtree:true});
+    } catch(_e){}
+    document.addEventListener('DOMContentLoaded', function(){ Array.prototype.forEach.call(document.querySelectorAll('input[type=file]'), relax); });
+  }
+  // 1b) 微信から渡るファイルは、種類（file.type）や拡張子が空のことがある（送信時にPDF・写真と分からず失敗する）。
+  //     選んだ直後に中身の先頭から種類を判定して付け直し、ページの処理にはその後で渡す。
+  var MIME = {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+  var EXT = {'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/heic':'heic'};
+  function extOf(n){ var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
+  function realType(f){ var t = f.type || ''; return (t === 'application/octet-stream' || t === 'binary/octet-stream') ? '' : t; }
+  function needsFix(f){ var t = realType(f); return !t || !MIME[extOf(f.name)] && EXT[t]; }
+  function sniff(f){
+    return new Promise(function(res){
+      var t = realType(f) || MIME[extOf(f.name)] || '';
+      if (t) return res(t);
+      try {
+        var r = new FileReader();
+        r.onload = function(){ var b = new Uint8Array(r.result), s = String.fromCharCode.apply(null, b);
+          if (s.indexOf('%PDF') === 0) return res('application/pdf');
+          if (b[0] === 0xFF && b[1] === 0xD8) return res('image/jpeg');
+          if (b[0] === 0x89 && s.substr(1,3) === 'PNG') return res('image/png');
+          if (s.indexOf('GIF8') === 0) return res('image/gif');
+          if (s.indexOf('RIFF') === 0 && s.substr(8,4) === 'WEBP') return res('image/webp');
+          if (s.substr(4,4) === 'ftyp' && /hei|hev|mif1|msf1/.test(s.substr(8,4))) return res('image/heic');
+          res('');
+        };
+        r.onerror = function(){ res(''); };
+        r.readAsArrayBuffer(f.slice(0, 16));
+      } catch(_e){ res(''); }
+    });
+  }
+  document.addEventListener('change', function(e){
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'file' || !el.files || !el.files.length) return;
+    if (el.__wxFixed) { el.__wxFixed = false; return; }
+    var files = Array.prototype.slice.call(el.files);
+    if (!files.some(needsFix) || typeof DataTransfer === 'undefined') return;
+    e.stopImmediatePropagation();
+    Promise.all(files.map(sniff)).then(function(types){
+      try {
+        var dt = new DataTransfer();
+        files.forEach(function(f, i){
+          var t = types[i], name = f.name || 'file';
+          if (t && !MIME[extOf(name)] && EXT[t]) name = name + '.' + EXT[t];
+          dt.items.add((t && (t !== f.type || name !== f.name)) ? new File([f], name, {type:t, lastModified:f.lastModified}) : f);
+        });
+        el.files = dt.files;
+      } catch(_e){}
+      el.__wxFixed = true;
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  }, true);
+  // 2) 上に案内の帯：うまくいかないときはブラウザで開く
+  function copyUrl(btn){
+    var url = location.href, done = function(){ btn.textContent = '已复制 / コピーしました'; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, fallback); return; } } catch(_e){}
+    fallback();
+    function fallback(){
+      try { var t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:-100px;opacity:0;'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); }
+      catch(_e){ btn.textContent = url; }
+    }
+  }
+  function banner(){
+    if (document.getElementById('wx-guide')) return;
+    try { if (sessionStorage.getItem('wx-guide-closed') === '1') return; } catch(_e){}
+    var d = document.createElement('div');
+    d.id = 'wx-guide';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;box-sizing:border-box;z-index:2147483000;box-shadow:0 2px 8px rgba(0,0,0,.15);background:#fff7e6;border-bottom:2px solid #f59e0b;color:#7c2d12;padding:10px 36px 10px 12px;font-size:13px;line-height:1.6;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif;';
+    d.innerHTML =
+      '<div style="font-weight:700;">您正在微信中打开此页面</div>'
+      + '<div>如果无法选择文件或无法提交，请点击右上角 <b>「···」</b> → <b>「在浏览器中打开」</b>。</div>'
+      + '<div style="margin-top:4px;color:#92400e;font-size:12px;">WeChatで開いています。ファイルが選べない・送れないときは、右上の「···」→「ブラウザで開く」を押してください。</div>'
+      + '<button type="button" id="wx-guide-copy" style="margin-top:6px;padding:5px 10px;border:1px solid #f59e0b;background:#fff;border-radius:6px;color:#7c2d12;font-size:12px;font-weight:600;">复制链接 / リンクをコピー</button>'
+      + '<button type="button" id="wx-guide-x" aria-label="close" style="position:absolute;top:6px;right:6px;border:none;background:none;font-size:20px;line-height:1;color:#92400e;padding:4px 8px;">×</button>';
+    document.body.insertBefore(d, document.body.firstChild);
+    var _pt = document.body.style.paddingTop; document.body.style.paddingTop = (d.offsetHeight + (parseFloat(getComputedStyle(document.body).paddingTop)||0)) + 'px';
+    document.getElementById('wx-guide-copy').addEventListener('click', function(){ copyUrl(this); });
+    document.getElementById('wx-guide-x').addEventListener('click', function(){ d.parentNode && d.parentNode.removeChild(d); document.body.style.paddingTop = _pt; try { sessionStorage.setItem('wx-guide-closed','1'); } catch(_e){} });
+  }
+  if (document.body) banner(); else document.addEventListener('DOMContentLoaded', banner);
+})();
 </script>
 </body>
 </html>

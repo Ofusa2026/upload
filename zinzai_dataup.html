@@ -124,7 +124,7 @@
   <div class="status-msg" id="statusMsg"></div>
 </div>
 <script>
-const VERSION = 'ver.20261130.02'; // ver.20261130.02: URLの lang=（例 id・vi・my）で、最初からその言語で開く（課税・納税の本人用の案内のQR③から）。tl（タガログ語）は英語で開く
+const VERSION = 'ver.20261204.01'; // ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る（選んだ後のチェックは今まで通り）。／旧 ver.20261130.02: ver.20261130.02: URLの lang=（例 id・vi・my）で、最初からその言語で開く（課税・納税の本人用の案内のQR③から）。tl（タガログ語）は英語で開く
 // 前の版 ver.20261130.01: GASの返事が遅れて読めなかったとき、ドライブのURLが空のまま記録されていた（案シスで「👁 見る」が出ない）。返事の文字からファイルIDを拾うようにし、それでも取れないときは記録にメモを残す ／ ver.20261125.06: ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す（押すとその書類へ移動） ／ ver.20261125.02: 案シスで差戻しした書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のままで、再提出してよいか分からなかった）。出し直すと確認中に戻る ／ ver.20261125.01: 送信済みの「⏳ 確認中」と課税証明書「不要」の回答を、端末ごとでなくサーバーの送信記録からも表示。同じリンクを誰が開いても提出状況が分かる ／ ver.20261113.01:ver.20261113.01: 課税・納税証明書の質問カード（「○年1月1日、日本に住んでいましたか？」・窓口案内・不要の案内）も言語ボタンに合わせて訳す。役所の人に見せる見出しと書類名は日本語のまま、下に訳を付ける ／ ver.20261105.01: 「国民健康保険料（税）納付証明書」にも納付証明書の見本を表示 ／ ver.20261102.01: 「2025年1月1日、日本に住んでいましたか？」で「いいえ」を選んだら、書類を選んでいなくても送信できるように（回答を案シスへ届ける） ／ ver.20261020.01: 資格確認書に見本2枚（マイナポータルの資格情報・資格確認書）を横並びで追加、タップで拡大 ／ ver.20261008.02: 合格証（技能）に「合格証である（合格通知書ではない）」確認チェックを追加。チェックするまでアップロード不可（全言語）。説明にも分野の注意書きを明記 ／ ver.20261007.01: 2つ目のフォルダ（folder2）へ、ファイルの中身と名前が空のまま送られて格納できていなかった不具合を修正。2つ目への送信も3分で打ち切るようにした ／ ver.20261003.01: アップロードできない理由を表示。ファイル選択時に未対応形式・0バイト・大きすぎ・読み込み失敗を理由付きで通知、送信失敗時は理由（オフライン/通信エラー/時間切れ/容量超過/保存先フォルダなし・権限/サーバー障害）を判定して表示。HTTPエラーを成功扱いしていた不具合も修正、送信に3分のタイムアウトを追加。
 console.log('📄 zinzai_dataup.html', VERSION);
 // ver.20260625.02: アップロード専用GASが403になったためメインGAS（案件管理と同じ）に切り替え
@@ -2289,5 +2289,106 @@ submitBtn.addEventListener('click', async () => {
 })();
 </script>
 <!-- ===== /ver.20261125.05 ===== -->
+<!-- ver.20261204.WX: WeChat（微信）・WeCom（企業微信）の中で開いたとき用 -->
+<script>
+(function(){
+  var ua = navigator.userAgent || '';
+  if (!/MicroMessenger|wxwork/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  // 1) Androidの微信は、accept に種類を並べると「ファイル」が選べない・何も開かないことがある。
+  //    微信の中だけ「すべてのファイル」にして、写真・アルバム・ファイルを全部選べるようにする。
+  //    （JPG・PNG・PDF 以外は、選んだ後の今までのチェックで止まる）
+  function relax(el){ if (el && el.tagName === 'INPUT' && el.type === 'file' && el.accept !== '*/*') { el.setAttribute('data-wx-accept', el.accept || ''); el.accept = '*/*'; } }
+  if (isAndroid) {
+    document.addEventListener('click', function(e){ relax(e.target); }, true);
+    try {
+      new MutationObserver(function(ms){
+        ms.forEach(function(m){ (m.addedNodes||[]).forEach(function(n){
+          if (n.nodeType !== 1) return;
+          relax(n);
+          if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('input[type=file]'), relax);
+        }); });
+      }).observe(document.documentElement, {childList:true, subtree:true});
+    } catch(_e){}
+    document.addEventListener('DOMContentLoaded', function(){ Array.prototype.forEach.call(document.querySelectorAll('input[type=file]'), relax); });
+  }
+  // 1b) 微信から渡るファイルは、種類（file.type）や拡張子が空のことがある（送信時にPDF・写真と分からず失敗する）。
+  //     選んだ直後に中身の先頭から種類を判定して付け直し、ページの処理にはその後で渡す。
+  var MIME = {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif'};
+  var EXT = {'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/heic':'heic'};
+  function extOf(n){ var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
+  function realType(f){ var t = f.type || ''; return (t === 'application/octet-stream' || t === 'binary/octet-stream') ? '' : t; }
+  function needsFix(f){ var t = realType(f); return !t || !MIME[extOf(f.name)] && EXT[t]; }
+  function sniff(f){
+    return new Promise(function(res){
+      var t = realType(f) || MIME[extOf(f.name)] || '';
+      if (t) return res(t);
+      try {
+        var r = new FileReader();
+        r.onload = function(){ var b = new Uint8Array(r.result), s = String.fromCharCode.apply(null, b);
+          if (s.indexOf('%PDF') === 0) return res('application/pdf');
+          if (b[0] === 0xFF && b[1] === 0xD8) return res('image/jpeg');
+          if (b[0] === 0x89 && s.substr(1,3) === 'PNG') return res('image/png');
+          if (s.indexOf('GIF8') === 0) return res('image/gif');
+          if (s.indexOf('RIFF') === 0 && s.substr(8,4) === 'WEBP') return res('image/webp');
+          if (s.substr(4,4) === 'ftyp' && /hei|hev|mif1|msf1/.test(s.substr(8,4))) return res('image/heic');
+          res('');
+        };
+        r.onerror = function(){ res(''); };
+        r.readAsArrayBuffer(f.slice(0, 16));
+      } catch(_e){ res(''); }
+    });
+  }
+  document.addEventListener('change', function(e){
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || el.type !== 'file' || !el.files || !el.files.length) return;
+    if (el.__wxFixed) { el.__wxFixed = false; return; }
+    var files = Array.prototype.slice.call(el.files);
+    if (!files.some(needsFix) || typeof DataTransfer === 'undefined') return;
+    e.stopImmediatePropagation();
+    Promise.all(files.map(sniff)).then(function(types){
+      try {
+        var dt = new DataTransfer();
+        files.forEach(function(f, i){
+          var t = types[i], name = f.name || 'file';
+          if (t && !MIME[extOf(name)] && EXT[t]) name = name + '.' + EXT[t];
+          dt.items.add((t && (t !== f.type || name !== f.name)) ? new File([f], name, {type:t, lastModified:f.lastModified}) : f);
+        });
+        el.files = dt.files;
+      } catch(_e){}
+      el.__wxFixed = true;
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  }, true);
+  // 2) 上に案内の帯：うまくいかないときはブラウザで開く
+  function copyUrl(btn){
+    var url = location.href, done = function(){ btn.textContent = '已复制 / コピーしました'; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, fallback); return; } } catch(_e){}
+    fallback();
+    function fallback(){
+      try { var t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:-100px;opacity:0;'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); }
+      catch(_e){ btn.textContent = url; }
+    }
+  }
+  function banner(){
+    if (document.getElementById('wx-guide')) return;
+    try { if (sessionStorage.getItem('wx-guide-closed') === '1') return; } catch(_e){}
+    var d = document.createElement('div');
+    d.id = 'wx-guide';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;box-sizing:border-box;z-index:2147483000;box-shadow:0 2px 8px rgba(0,0,0,.15);background:#fff7e6;border-bottom:2px solid #f59e0b;color:#7c2d12;padding:10px 36px 10px 12px;font-size:13px;line-height:1.6;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif;';
+    d.innerHTML =
+      '<div style="font-weight:700;">您正在微信中打开此页面</div>'
+      + '<div>如果无法选择文件或无法提交，请点击右上角 <b>「···」</b> → <b>「在浏览器中打开」</b>。</div>'
+      + '<div style="margin-top:4px;color:#92400e;font-size:12px;">WeChatで開いています。ファイルが選べない・送れないときは、右上の「···」→「ブラウザで開く」を押してください。</div>'
+      + '<button type="button" id="wx-guide-copy" style="margin-top:6px;padding:5px 10px;border:1px solid #f59e0b;background:#fff;border-radius:6px;color:#7c2d12;font-size:12px;font-weight:600;">复制链接 / リンクをコピー</button>'
+      + '<button type="button" id="wx-guide-x" aria-label="close" style="position:absolute;top:6px;right:6px;border:none;background:none;font-size:20px;line-height:1;color:#92400e;padding:4px 8px;">×</button>';
+    document.body.insertBefore(d, document.body.firstChild);
+    var _pt = document.body.style.paddingTop; document.body.style.paddingTop = (d.offsetHeight + (parseFloat(getComputedStyle(document.body).paddingTop)||0)) + 'px';
+    document.getElementById('wx-guide-copy').addEventListener('click', function(){ copyUrl(this); });
+    document.getElementById('wx-guide-x').addEventListener('click', function(){ d.parentNode && d.parentNode.removeChild(d); document.body.style.paddingTop = _pt; try { sessionStorage.setItem('wx-guide-closed','1'); } catch(_e){} });
+  }
+  if (document.body) banner(); else document.addEventListener('DOMContentLoaded', banner);
+})();
+</script>
 </body>
 </html>
