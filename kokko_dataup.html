@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261204.04: 案内モード：外国人就労管理システムのID・パスワードを「必須」として一番上に（パソコン＝左の一覧の先頭・最初に開く／スマホ＝質問と書類の一覧の前） -->
 <!-- ver.20261204.03: 案内モード（?guide=1）のパソコン用の画面：左に書類の一覧（はじめの質問つき）、右に選んだ書類の説明（どんな書類・どこで取れる・取得先のボタン・見本を大きく）、前後の書類へ移るボタン。幅900px未満（スマホ）は今までどおり -->
 <!-- ver.20261204.02: 案内モード（?guide=1、またはURLに会社・フォルダの指定が無いとき）：どの会社にも渡せる「国交省書類のご案内」。書類ごとの説明・取得先・見本・リンクを開いた状態で並べ、アップロード欄・送信ボタンは出さない。書類ごとのリンクのボタンを追加（KOKKO_DOC_META の links） -->
 <!-- ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
@@ -1532,10 +1533,12 @@ function _kokkoGuideInit(){
   var box = document.getElementById('kokkoIdpwBox');
   if (box) {
     box.style.display = 'block';
-    if (fl) { box.style.marginTop = '14px'; fl.parentNode.insertBefore(box, fl.nextSibling); }   // 書類の一覧のあとに出す
+    var _fb = document.getElementById('kokkoFilterBox');
+    if (fl) { box.style.marginTop = '0'; fl.parentNode.insertBefore(box, _fb || fl); }   // ver.20261204.04: いちばん上（質問と書類の一覧の前）に出す
     var note = document.getElementById('kokkoIdpwNote');
     if (note) note.innerHTML = 'すでにお持ちの場合は、ログインID・パスワードを担当者へお知らせください。<br>まだお持ちでない場合は、下記の手順でご登録ください。';
     var how = document.getElementById('kokkoIdpwHowto'); if (how) { how.style.display = 'block'; how.open = true; }
+    var _t = box.querySelector('div'); if (_t && _t.textContent.indexOf('外国人就労管理システム')>=0 && !_t.querySelector('.kk-req')) _t.innerHTML = '<span class="kk-req" style="display:inline-block;background:#dc2626;color:#fff;font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px;">必須</span>' + _t.innerHTML.replace(/^🖥\s*/,'');   // ver.20261204.04
   }
   DOCS_LIST = KOKKO_DOCS_DEFAULT.map(function(n){ var of = _kokkoIsOfusaDoc(n); var cd = !!(KOKKO_DOC_META[n] && KOKKO_DOC_META[n].cond); return { l:n, r:(of||cd)?0:1, t:'normal', done:of, st:of?'ofusa':'', note:cd?'該当する場合のみご提出ください（上の質問で「いいえ」なら不要です）':'' }; });
   USE_NEW_DOCS = true;
@@ -1564,13 +1567,13 @@ function _kpTags(n){
 function _kpDocs(){ return (DOCS_LIST||[]).map(function(d){ return d.l; }); }
 function _kpRender(){
   var root=document.getElementById('kkPc'); if(!root) return;
-  var docs=_kpDocs(); if(_kpSel==null) _kpSel=docs[0];
+  var docs=_kpDocs(); if(_kpSel==null) _kpSel=KP_IDPW;   // ver.20261204.04: ID・パスワードを一番上に
   var qs=KOKKO_FILTERS.map(function(f){ var a=window._kokkoFilterAns[f.id];
     return '<div class="kp-q"><span>'+_kpEsc(f.q)+'</span><button class="'+(a===true?'on-y':'')+'" onclick="kpSetQ(\''+f.id+'\',true)">はい</button><button class="'+(a===false?'on-n':'')+'" onclick="kpSetQ(\''+f.id+'\',false)">いいえ</button></div>'; }).join('');
+  var idItem='<button class="kp-item'+(_kpSel===KP_IDPW?' on':'')+'" onclick="kpPick(\''+KP_IDPW+'\')"><span class="kp-no" style="background:#dc2626;font-size:10px;">必須</span><span class="kp-nm">外国人就労管理システムのID・パスワード</span></button>';
   var items=docs.map(function(n){ var off=_kokkoIsOfusaDoc(n)||_kokkoIsSkippedByFilter(n);
     return '<button class="kp-item'+(n===_kpSel?' on':'')+(off?' off':'')+'" onclick="kpPick(\''+_kpEsc(n).replace(/'/g,"\\'")+'\')"><span class="kp-no">'+_kpNo(n)+'</span><span class="kp-nm">'+_kpEsc(_kpShort(n))+'</span>'+(off?_kpTags(n):(KOKKO_DOC_META[n]&&KOKKO_DOC_META[n].slow?'<span class="kp-tag slow">★</span>':''))+'</button>'; }).join('')
-    + '<div style="border-top:1px solid #e2e8f0;margin:8px 0;"></div>'
-    + '<button class="kp-item'+(_kpSel===KP_IDPW?' on':'')+'" onclick="kpPick(\''+KP_IDPW+'\')"><span class="kp-no" style="background:#b45309;">ID</span><span class="kp-nm">外国人就労管理システムのID・パスワード</span></button>';
+;
   root.innerHTML =
     '<div class="kp-head"><div class="kp-wrap"><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
     + '<div class="kp-sub">国交省申請（建設特定技能受入計画）に必要な書類と、それぞれの取り方をご案内します。左の一覧から書類を選んでください。</div>'
@@ -1580,16 +1583,16 @@ function _kpRender(){
     + '<div class="kp-note"><b>「弊社作成」</b>の書類は大房行政書士法人で作成します（ご準備不要）。</div>'
     + '<div class="kp-note">ご提出（アップロード）は、担当者からお送りする<b>貴社専用のURL</b>からお願いします。</div>'
     + '</div></div></div>'
-    + '<div class="kp-wrap kp-body"><div class="kp-side"><div class="kp-qs"><div class="kp-qs-t">はじめにお答えください（不要な書類がわかります）</div>'+qs+'</div>'+items+'</div>'
+    + '<div class="kp-wrap kp-body"><div class="kp-side">'+idItem+'<div style="border-top:1px solid #e2e8f0;margin:8px 0 12px;"></div><div class="kp-qs"><div class="kp-qs-t">はじめにお答えください（不要な書類がわかります）</div>'+qs+'</div>'+items+'</div>'
     + '<div class="kp-main" id="kpMain">'+_kpDetail(_kpSel)+'</div></div>';
 }
 function _kpDetail(n){
   var docs=_kpDocs(), i=docs.indexOf(n);
-  var prev=i>0?docs[i-1]:null, next=(i>=0&&i<docs.length-1)?docs[i+1]:(i===docs.length-1?KP_IDPW:null);
-  if(n===KP_IDPW){ prev=docs[docs.length-1]; next=null; }
+  var prev=i>0?docs[i-1]:(i===0?KP_IDPW:null), next=(i>=0&&i<docs.length-1)?docs[i+1]:null;
+  if(n===KP_IDPW){ prev=null; next=docs[0]; }
   var nav='<div class="kp-nav"><button '+(prev?'onclick="kpPick(\''+_kpEsc(prev).replace(/'/g,"\\'")+'\')"':'disabled')+'>← 前の書類</button><button '+(next?'onclick="kpPick(\''+_kpEsc(next).replace(/'/g,"\\'")+'\')"':'disabled')+'>次の書類 →</button></div>';
   if(n===KP_IDPW){
-    return '<div class="kp-title"><span class="kp-no" style="background:#b45309;font-size:15px;">ID</span><h2>外国人就労管理システムのID・パスワード</h2></div>'
+    return '<div class="kp-title"><span class="kp-no" style="background:#dc2626;font-size:13px;">必須</span><h2>外国人就労管理システムのID・パスワード</h2></div>'+'<div class="kp-tags" style="margin-top:8px;"><span class="kp-tag req">必須</span></div>'
       + '<div class="kp-sec" style="margin-top:16px;"><div class="kp-sec-b">すでにお持ちの場合は、ログインID・パスワードを担当者へお知らせください。<br>まだお持ちでない場合は、下記の手順でご登録ください。</div></div>'
       + '<div class="kp-sec"><div class="kp-sec-t">登録のしかた</div><div class="kp-sec-b">1. 下のボタンから登録ページを開きます。\n　「仮利用者登録」より、ログインIDの設定をお願いいたします。\n2. 入力したメールアドレスへ通知が届きます。そちらから、パスワードの設定をお願いいたします。\n手続きは以上です。</div></div>'
       + '<div class="kp-sec"><div class="kp-links"><a href="https://gaikokujin-shuro.keg.jp/gjsk_1.0.0/GK1010_0010?systemKbnFlag=1" target="_blank" rel="noopener noreferrer">🔗 外国人就労管理システム（仮利用者登録・ログイン）</a></div></div>'+nav;
