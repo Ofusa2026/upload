@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261204.03: 案内モード（?guide=1）のパソコン用の画面：左に書類の一覧（はじめの質問つき）、右に選んだ書類の説明（どんな書類・どこで取れる・取得先のボタン・見本を大きく）、前後の書類へ移るボタン。幅900px未満（スマホ）は今までどおり -->
 <!-- ver.20261204.02: 案内モード（?guide=1、またはURLに会社・フォルダの指定が無いとき）：どの会社にも渡せる「国交省書類のご案内」。書類ごとの説明・取得先・見本・リンクを開いた状態で並べ、アップロード欄・送信ボタンは出さない。書類ごとのリンクのボタンを追加（KOKKO_DOC_META の links） -->
 <!-- ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <!-- ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） -->
@@ -265,10 +266,68 @@
   /* ver.20261204.02: 案内モード */
   body.kk-guide .field-body, body.kk-guide .chevron, body.kk-guide .field-status, body.kk-guide #uplSummary, body.kk-guide #uplStickyBar,
   body.kk-guide #kokkoIdInput, body.kk-guide #kokkoPwInput, body.kk-guide #kokkoIdpwSave, body.kk-guide #kokkoIdpwMsg, body.kk-guide #kokkoIdpwBox label, body.kk-guide #kokkoLoginOk { display:none !important; }
+  /* ver.20261204.03: 案内モード・パソコン用の画面（左＝書類の一覧／右＝選んだ書類の説明）。幅900px未満は今までどおり（スマホ） */
+  #kkPc{display:none;}
+  body.kk-pc .card{display:none !important;}
+  body.kk-pc{display:block;padding:0;background:#eef2f7;}
+  body.kk-pc #kkPc{display:block;}
+  .kp-head{background:#0f2040;color:#fff;padding:22px 0;}
+  .kp-wrap{max-width:1240px;margin:0 auto;padding:0 28px;}
+  .kp-head .kp-office{font-size:12px;opacity:.75;}
+  .kp-head h1{color:#fff;font-size:26px;margin:4px 0 4px;}
+  .kp-head .kp-sub{font-size:13.5px;opacity:.85;}
+  .kp-notes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  .kp-note{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;}
+  .kp-note b{color:#fde68a;}
+  .kp-body{display:grid;grid-template-columns:330px 1fr;gap:22px;padding-top:22px;padding-bottom:50px;align-items:start;}
+  .kp-side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 2px 12px #0f204014;padding:14px;}
+  .kp-qs{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;margin-bottom:12px;}
+  .kp-qs-t{font-size:12px;font-weight:800;color:#0c4a6e;margin-bottom:6px;}
+  .kp-q{display:flex;align-items:center;gap:6px;font-size:12px;margin:5px 0;color:#0f172a;}
+  .kp-q span{flex:1;line-height:1.4;}
+  .kp-q button{border:1.5px solid #cbd5e1;background:#fff;border-radius:6px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;color:#475569;}
+  .kp-q button.on-y{background:#0369a1;border-color:#0369a1;color:#fff;}
+  .kp-q button.on-n{background:#64748b;border-color:#64748b;color:#fff;}
+  .kp-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:none;border-radius:9px;padding:9px 10px;cursor:pointer;font-size:13.5px;color:#0f172a;}
+  .kp-item:hover{background:#f1f5f9;}
+  .kp-item.on{background:#dbeafe;}
+  .kp-item .kp-no{flex:0 0 26px;height:26px;border-radius:50%;background:#0f2040;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .kp-item.off{color:#94a3b8;}
+  .kp-item.off .kp-no{background:#cbd5e1;}
+  .kp-item .kp-nm{flex:1;line-height:1.35;font-weight:700;}
+  .kp-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .kp-tag.slow{background:#fef3c7;color:#b45309;}
+  .kp-tag.ofusa{background:#ede9fe;color:#6d28d9;}
+  .kp-tag.cond{background:#e0f2fe;color:#0369a1;}
+  .kp-tag.skip{background:#f1f5f9;color:#64748b;}
+  .kp-tag.req{background:#fee2e2;color:#b91c1c;}
+  .kp-main{background:#fff;border-radius:14px;box-shadow:0 2px 12px #0f204014;padding:28px 32px;min-height:520px;}
+  .kp-title{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+  .kp-title .kp-no{flex:0 0 44px;height:44px;border-radius:50%;background:#0f2040;color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .kp-title h2{font-size:23px;color:#0f172a;margin:0;}
+  .kp-official{font-size:13px;color:#64748b;margin:0 0 14px 58px;}
+  .kp-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px 58px;}
+  .kp-grid{display:grid;grid-template-columns:1fr 360px;gap:26px;align-items:start;}
+  .kp-grid.nos{grid-template-columns:1fr;}
+  .kp-sec{margin-bottom:18px;}
+  .kp-sec-t{font-size:13px;font-weight:800;color:#0f2040;border-left:4px solid #1a56db;padding-left:8px;margin-bottom:8px;}
+  .kp-sec-b{font-size:14.5px;line-height:1.95;color:#1e293b;white-space:pre-wrap;}
+  .kp-links{display:flex;flex-direction:column;gap:8px;}
+  .kp-links a{display:flex;align-items:center;gap:8px;border:1.5px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800;text-decoration:none;}
+  .kp-links a:hover{background:#dbeafe;}
+  .kp-links a.dl{background:#1a56db;color:#fff;border-color:#1a56db;}
+  .kp-sample{border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:10px;text-align:center;position:sticky;top:16px;}
+  .kp-sample img{max-width:100%;max-height:440px;object-fit:contain;border-radius:6px;cursor:zoom-in;}
+  .kp-sample .kp-cap{font-size:11.5px;color:#64748b;margin-bottom:6px;font-weight:700;}
+  .kp-msg{border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.9;}
+  .kp-nav{display:flex;justify-content:space-between;margin-top:26px;border-top:1px solid #e2e8f0;padding-top:16px;}
+  .kp-nav button{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;color:#0f2040;}
+  .kp-nav button:disabled{opacity:.35;cursor:default;}
   .kk-guide-intro{margin:0 0 14px;padding:12px 14px;border:1.5px solid #c7d2fe;border-radius:12px;background:#eef2ff;font-size:12.5px;line-height:1.85;color:#1e293b;}
 </style>
 </head>
 <body>
+<div id="kkPc"></div>
 <div class="card">
   <div class="header">
     <div class="office-name">大房行政書士法人</div>
@@ -1021,6 +1080,7 @@ function setKokkoFilter(id, val){
   window._kokkoFilterAns[id] = val;
   buildKokkoFilters();
   buildAllFields();
+  if (GUIDE_MODE && document.body.classList.contains('kk-pc')) _kpRender();   // ver.20261204.03
 }
 
 function buildAllFields() {
@@ -1481,7 +1541,81 @@ function _kokkoGuideInit(){
   USE_NEW_DOCS = true;
   buildKokkoFilters();
   buildAllFields();
+  _kpSync(); window.addEventListener('resize', _kpSync);   // ver.20261204.03: パソコン用の画面
 }
+
+// ===== ver.20261204.03: 案内モードのパソコン用の画面（左＝書類の一覧／右＝選んだ書類の説明）=====
+//   ・中身は KOKKO_DOC_META（スマホの画面と同じ）。幅900px以上だけ使い、狭くなったらスマホの画面に戻る
+//   ・はじめの質問の答えは window._kokkoFilterAns（スマホの画面と共通）
+var KP_IDPW = '_idpw';
+var _kpSel = null;
+function _kpShort(n){ return String(n).replace(/^\d+\.\s*/,''); }
+function _kpNo(n){ var m=String(n).match(/^(\d+)\./); return m?m[1]:''; }
+function _kpEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function _kpLink(t){ return _kpEsc(t).replace(/(https?:\/\/[^\s　、）)」]+)/g,function(u){ return '<a href="'+u+'" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;">'+u+'</a>'; }); }
+function _kpTags(n){
+  var m=KOKKO_DOC_META[n]||{}, h='';
+  if(_kokkoIsOfusaDoc(n)) return '<span class="kp-tag ofusa">弊社作成</span>';
+  if(_kokkoIsSkippedByFilter(n)) return '<span class="kp-tag skip">不要</span>';
+  if(m.cond) h+='<span class="kp-tag cond">該当時のみ</span>'; else h+='<span class="kp-tag req">必須</span>';
+  if(m.slow) h+=' <span class="kp-tag slow">★ 時間がかかる</span>';
+  return h;
+}
+function _kpDocs(){ return (DOCS_LIST||[]).map(function(d){ return d.l; }); }
+function _kpRender(){
+  var root=document.getElementById('kkPc'); if(!root) return;
+  var docs=_kpDocs(); if(_kpSel==null) _kpSel=docs[0];
+  var qs=KOKKO_FILTERS.map(function(f){ var a=window._kokkoFilterAns[f.id];
+    return '<div class="kp-q"><span>'+_kpEsc(f.q)+'</span><button class="'+(a===true?'on-y':'')+'" onclick="kpSetQ(\''+f.id+'\',true)">はい</button><button class="'+(a===false?'on-n':'')+'" onclick="kpSetQ(\''+f.id+'\',false)">いいえ</button></div>'; }).join('');
+  var items=docs.map(function(n){ var off=_kokkoIsOfusaDoc(n)||_kokkoIsSkippedByFilter(n);
+    return '<button class="kp-item'+(n===_kpSel?' on':'')+(off?' off':'')+'" onclick="kpPick(\''+_kpEsc(n).replace(/'/g,"\\'")+'\')"><span class="kp-no">'+_kpNo(n)+'</span><span class="kp-nm">'+_kpEsc(_kpShort(n))+'</span>'+(off?_kpTags(n):(KOKKO_DOC_META[n]&&KOKKO_DOC_META[n].slow?'<span class="kp-tag slow">★</span>':''))+'</button>'; }).join('')
+    + '<div style="border-top:1px solid #e2e8f0;margin:8px 0;"></div>'
+    + '<button class="kp-item'+(_kpSel===KP_IDPW?' on':'')+'" onclick="kpPick(\''+KP_IDPW+'\')"><span class="kp-no" style="background:#b45309;">ID</span><span class="kp-nm">外国人就労管理システムのID・パスワード</span></button>';
+  root.innerHTML =
+    '<div class="kp-head"><div class="kp-wrap"><div class="kp-office">大房行政書士法人</div><h1>📘 国交省書類のご案内</h1>'
+    + '<div class="kp-sub">国交省申請（建設特定技能受入計画）に必要な書類と、それぞれの取り方をご案内します。左の一覧から書類を選んでください。</div>'
+    + '<div class="kp-notes">'
+    + '<div class="kp-note"><b>すべての書類が揃わないと</b>申請できません。</div>'
+    + '<div class="kp-note"><b>★</b> は取得にお時間がかかる書類です。お早めにご準備ください。</div>'
+    + '<div class="kp-note"><b>「弊社作成」</b>の書類は大房行政書士法人で作成します（ご準備不要）。</div>'
+    + '<div class="kp-note">ご提出（アップロード）は、担当者からお送りする<b>貴社専用のURL</b>からお願いします。</div>'
+    + '</div></div></div>'
+    + '<div class="kp-wrap kp-body"><div class="kp-side"><div class="kp-qs"><div class="kp-qs-t">はじめにお答えください（不要な書類がわかります）</div>'+qs+'</div>'+items+'</div>'
+    + '<div class="kp-main" id="kpMain">'+_kpDetail(_kpSel)+'</div></div>';
+}
+function _kpDetail(n){
+  var docs=_kpDocs(), i=docs.indexOf(n);
+  var prev=i>0?docs[i-1]:null, next=(i>=0&&i<docs.length-1)?docs[i+1]:(i===docs.length-1?KP_IDPW:null);
+  if(n===KP_IDPW){ prev=docs[docs.length-1]; next=null; }
+  var nav='<div class="kp-nav"><button '+(prev?'onclick="kpPick(\''+_kpEsc(prev).replace(/'/g,"\\'")+'\')"':'disabled')+'>← 前の書類</button><button '+(next?'onclick="kpPick(\''+_kpEsc(next).replace(/'/g,"\\'")+'\')"':'disabled')+'>次の書類 →</button></div>';
+  if(n===KP_IDPW){
+    return '<div class="kp-title"><span class="kp-no" style="background:#b45309;font-size:15px;">ID</span><h2>外国人就労管理システムのID・パスワード</h2></div>'
+      + '<div class="kp-sec" style="margin-top:16px;"><div class="kp-sec-b">すでにお持ちの場合は、ログインID・パスワードを担当者へお知らせください。<br>まだお持ちでない場合は、下記の手順でご登録ください。</div></div>'
+      + '<div class="kp-sec"><div class="kp-sec-t">登録のしかた</div><div class="kp-sec-b">1. 下のボタンから登録ページを開きます。\n　「仮利用者登録」より、ログインIDの設定をお願いいたします。\n2. 入力したメールアドレスへ通知が届きます。そちらから、パスワードの設定をお願いいたします。\n手続きは以上です。</div></div>'
+      + '<div class="kp-sec"><div class="kp-links"><a href="https://gaikokujin-shuro.keg.jp/gjsk_1.0.0/GK1010_0010?systemKbnFlag=1" target="_blank" rel="noopener noreferrer">🔗 外国人就労管理システム（仮利用者登録・ログイン）</a></div></div>'+nav;
+  }
+  var m=KOKKO_DOC_META[n]||{};
+  var head='<div class="kp-title"><span class="kp-no">'+_kpNo(n)+'</span><h2>'+_kpEsc(_kpShort(n))+'</h2></div>'
+    + (m.name?'<div class="kp-official">正式名称：'+_kpEsc(m.name)+'</div>':'')
+    + '<div class="kp-tags">'+_kpTags(n)+'</div>';
+  if(_kokkoIsOfusaDoc(n)) return head+'<div class="kp-msg" style="background:#f5f3ff;border:1px solid #ddd6fe;">この書類は<b>大房行政書士法人で作成します</b>。ご準備は不要です。<br>作成のあと、内容のご確認やご署名・ご押印をお願いすることがあります。</div>'+nav;
+  var body='';
+  if(_kokkoIsSkippedByFilter(n)) body+='<div class="kp-msg" style="background:#f1f5f9;border:1px solid #e2e8f0;margin-bottom:18px;">はじめの質問の答えから、<b>この書類は不要</b>です。</div>';
+  else if(m.cond){ var f=KOKKO_FILTERS.filter(function(x){return x.id===m.cond;})[0]; if(f) body+='<div class="kp-msg" style="background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:18px;">💡 該当する場合のみご提出ください（「'+_kpEsc(f.q)+'」が「はい」の場合）。</div>'; }
+  if(m.slow) body+='<div class="kp-msg" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;margin-bottom:18px;">★ 取得にお時間がかかる書類です。お早めのご準備にご協力ください。</div>';
+  if(m.desc) body+='<div class="kp-sec"><div class="kp-sec-t">どんな書類？</div><div class="kp-sec-b">'+_kpLink(m.desc)+'</div></div>';
+  if(m.place) body+='<div class="kp-sec"><div class="kp-sec-t">どこで取れる？</div><div class="kp-sec-b">'+_kpLink(m.place)+'</div></div>';
+  var lk='';
+  (m.links||[]).forEach(function(l){ lk+='<a href="'+_kpEsc(l[1])+'" target="_blank" rel="noopener noreferrer">🔗 '+_kpEsc(l[0])+'</a>'; });
+  if(m.form&&m.form.file) lk+='<a class="dl" href="'+_kpEsc(KOKKO_SAMPLE_BASE.replace(/samples\/$/,'')+m.form.file)+'" target="_blank" rel="noopener">📝 '+_kpEsc(m.form.label||'様式')+'をダウンロード</a>';
+  if(lk) body+='<div class="kp-sec"><div class="kp-sec-t">取得先・申込みページ</div><div class="kp-links">'+lk+'</div></div>';
+  var url=_kokkoSampleUrl(n);
+  var side=url?'<div class="kp-sample"><div class="kp-cap">🖼️ 見本（クリックで大きく）</div><a href="'+_kpEsc(url)+'" target="_blank" rel="noopener"><img src="'+_kpEsc(url)+'" alt="見本"></a></div>':'';
+  return head+'<div class="kp-grid'+(side?'':' nos')+'"><div>'+body+'</div>'+side+'</div>'+nav;
+}
+function kpPick(n){ _kpSel=n; _kpRender(); var m=document.getElementById('kpMain'); if(m && m.getBoundingClientRect().top<0) window.scrollTo({top:0,behavior:'smooth'}); }
+function kpSetQ(id,v){ setKokkoFilter(id,v); }
+function _kpSync(){ var on = window.innerWidth >= 900; document.body.classList.toggle('kk-pc', on); if(on) _kpRender(); }
 (async function _initDocsAndBuild(){
   if (GUIDE_MODE) { _kokkoGuideInit(); return; }   // ver.20261204.02: 案内モード
   _uplShowLoading('書類の一覧を読み込んでいます…');   // ver.20261113.01
