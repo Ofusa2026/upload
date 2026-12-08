@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261209.01: 外国人就労管理システムのID・パスワード保存で、会社の鍵（URLの k）と会社名も送るようにした（会社IDだけで上書きできないようにするため） -->
 <!-- ver.20261204.06: 案内モードに［印刷する］ボタンも追加（中身は［PDFで保存］と同じ印刷用の一覧。印刷画面でプリンターを選べば紙に出る） -->
 <!-- ver.20261204.05: 案内モードに［PDFで保存］：全書類（ID・パスワード／説明／取得先／見本）を1つの印刷用ページにして印刷画面を開く。「PDFに保存」で保存すればリンクもクリックできる。紙でも分かるようリンクの横にURLも出す -->
 <!-- ver.20261204.04: 案内モード：外国人就労管理システムのID・パスワードを「必須」として一番上に（パソコン＝左の一覧の先頭・最初に開く／スマホ＝質問と書類の一覧の前） -->
@@ -478,7 +479,7 @@ function _saveKokkoIdpw(){
   var ok=document.getElementById('kokkoLoginOk');
   if(ok && !ok.checked){ msg.innerHTML='<span style="color:#b45309;">外国人就労管理システムにログインできることを確認し、「ログインできることを確認しました」にチェックしてください。</span>'; return; }
   btn.disabled=true; btn.textContent='保存中…';
-  _uplRpc('upload_company_kokko_idpw_set', { p_company_id: COMPANY_ID, p_id: id, p_pw: pw })
+  _uplRpc('upload_company_kokko_idpw_set', { p_company_id: COMPANY_ID, p_id: id, p_pw: pw, p_key: (urlParams.get('k')||null), p_name: (urlParams.get('name')||null) })   // ver.20261209.01: 会社の鍵（URLの k）も送る
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(res){
       btn.disabled=false; btn.textContent='保存する';
