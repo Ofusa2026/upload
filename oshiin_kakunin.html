@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin ver.20261209.01 - 協力確認書の様式（国の様式・案シスと同じWord）を企業の情報を入れてダウンロードできるように。［直接雇用の方］［派遣の方］の2つ。宛先＝その市区町村長、①所属機関名・②事業所の所在地・③担当者・④電話・⑤メールはDB（oshiin_upload_get の kyoryoku.fill / cities[].office_list）から。分からない欄は空欄。派遣は②＝所属機関の住所、⑥⑦＝派遣先（就業場所が所属機関と別のときだけ入れる） -->
 <!-- oshiin_kakunin ver.20261204.01 - WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <!-- oshiin_kakunin ver.20261203.03 - まとめて押印リンクの「1人ずつ別々」（案シス ver.20261203.13）：persons[].url（お一人ずつの押印書類）があれば、押印書類のボタンを1人ずつ並べる（「◯◯ 様の押印書類を開く」）。協力確認書があるときは、答えたあとに並ぶ -->
 <!-- oshiin_kakunin ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
@@ -124,7 +125,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin ver.20261204.01</div>
+  <div class="ver">oshiin_kakunin ver.20261209.01</div>
 </div>
 
 <script>
@@ -217,8 +218,46 @@ function kyoPlsHtml(c){
     if((k === 'online' || k === 'own_online') && onl) h += '<br>' + onl;
   }
   if(f.note) h += '<br><span style="font-size:11.5px;">' + esc(f.note) + '</span>';
+  // ver.20261209.01: 国の様式で出せる市区町村は、企業の情報を入れたWordをダウンロードできる（直接雇用／派遣）
+  var ci = ((META.kyoryoku || {}).cities || []).indexOf(c);
+  if(ci >= 0 && (k === 'national' || f.accepts_national)){
+    var bs = 'display:inline-block;margin:6px 6px 0 0;padding:7px 12px;border:1px solid #2563eb;border-radius:8px;background:#fff;color:#1d4ed8;font-size:13px;font-weight:bold;cursor:pointer;';
+    h += '<br><span style="font-size:11.5px;">' + (k === 'national' ? '' : '国の様式でも受け付けています。') + '貴社の情報を入れた様式（Word）をダウンロードできます：</span><br>'
+      + '<button type="button" style="' + bs + '" onclick="kyoWord(' + ci + ',false)">📄 協力確認書（直接雇用の方）</button>'
+      + '<button type="button" style="' + bs + '" onclick="kyoWord(' + ci + ',true)">📄 協力確認書（派遣の方）</button>'
+      + '<br><span style="font-size:11px;color:#64748b;">※空いている欄はご記入ください。日付・内容をご確認のうえご提出ください。</span>';
+  }
   h += '<br><span style="font-size:11.5px;">ご不明な点は、管轄の市区町村へお問い合わせください。</span></div>';
   return h;
+}
+
+// ---- ver.20261209.01: 協力確認書のWord（案シスと同じテンプレート・docxtemplater）。直接雇用／派遣 ----
+var KYO_BASE = 'https://ofusa2026.github.io/org-view', _kyoTpl = null;
+function kyoScript(src){ return new Promise(function(res, rej){ var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = function(){ rej(new Error('load ' + src)); }; document.head.appendChild(sc); }); }
+function kyoWareki(d){ var y = d.getFullYear() - 2018; return '令和' + (y === 1 ? '元' : y) + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function kyoJoin(arr){ var u = []; arr.forEach(function(v){ v = String(v || '').trim(); if(v && u.indexOf(v) < 0) u.push(v); }); return u.length > 5 ? u.slice(0, 5).join('\n') + '\n（ほか' + (u.length - 5) + 'か所）' : u.join('\n'); }
+async function kyoWord(i, haken){
+  var k = META.kyoryoku || {}, c = (k.cities || [])[i]; if(!c) return;
+  var fi = k.fill || {}, offs = c.office_list || [];
+  var nm = String(fi.name || META.company || '').replace(/\s/g, '');
+  // 派遣先＝所属機関と別の名前の就業場所だけ
+  var other = offs.filter(function(o){ return String(o.name || '').replace(/\s/g, '') !== nm; });
+  var data = { addr_to: c.city + '長\u3000殿', date: kyoWareki(new Date()),
+    f1: fi.name || META.company || '', f2: haken ? (fi.addr || '') : (kyoJoin(offs.map(function(o){ return o.addr; })) || fi.addr || ''),
+    f3: fi.contact || '', f4: fi.tel || '', f5: fi.email || '',
+    f6: haken ? kyoJoin(other.map(function(o){ return o.name; })) : '', f7: haken ? kyoJoin(other.map(function(o){ return o.addr; })) : '' };
+  try{
+    if(!window.PizZip) await kyoScript(KYO_BASE + '/vendor/pizzip.min.js');
+    if(!window.docxtemplater) await kyoScript(KYO_BASE + '/vendor/docxtemplater.js');
+    if(!_kyoTpl){ var r = await fetch(KYO_BASE + '/data/kyoryoku_template.docx'); if(!r.ok) throw new Error('template ' + r.status); _kyoTpl = await r.arrayBuffer(); }
+    var doc = new window.docxtemplater(new window.PizZip(_kyoTpl.slice(0)), { paragraphLoop: true, linebreaks: true, nullGetter: function(){ return ''; } });
+    doc.render(data);
+    var blob = doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = '協力確認書_' + (haken ? '派遣_' : '直接雇用_') + nm.replace(/[\\\/:*?"<>|]/g, '') + '_' + c.city + '.docx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ document.body.removeChild(a); }catch(e){} URL.revokeObjectURL(url); }, 1500);
+  }catch(e){ alert('様式を作れませんでした。時間をおいてもう一度お試しください。\n(' + ((e && e.message) || e) + ')'); }
 }
 
 // ---- 協力確認書のご案内（まだ分かっていない市区町村だけ）／押印書類 ----
