@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- ver.20261212.01: 当社初回（受入実績「有」の会社を大房が初めて扱うとき）：書類キャッシュに k1st の印がある書類があれば、受入実績「有」でもID・パスワード欄の下にその書類の一覧と送信ボタンを出す。印のある委任状は「弊社作成」にせず、押印して出してもらう。📍 取れるところも出す -->
 <!-- ver.20261209.01: 外国人就労管理システムのID・パスワード保存で、会社の鍵（URLの k）と会社名も送るようにした（会社IDだけで上書きできないようにするため） -->
 <!-- ver.20261204.06: 案内モードに［印刷する］ボタンも追加（中身は［PDFで保存］と同じ印刷用の一覧。印刷画面でプリンターを選べば紙に出る） -->
 <!-- ver.20261204.05: 案内モードに［PDFで保存］：全書類（ID・パスワード／説明／取得先／見本）を1つの印刷用ページにして印刷画面を開く。「PDFに保存」で保存すればリンクもクリックできる。紙でも分かるようリンクの横にURLも出す -->
@@ -451,6 +452,15 @@ function _initKokkoIdpw(){
       var ari = (_KOKKO_EXP === '有');
       box.style.display = 'block';
       if(ari){
+        // ver.20261212.01: 当社初回（書類キャッシュに k1st）なら、ID・パスワード欄の下に書類も出す
+        _loadDocsFromCache().then(function(){
+          if(!_kokkoK1st()) return;
+          ['fieldsList','submitBtn'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display=''; });
+          var pw=document.getElementById('progressWrap'); if(pw) pw.style.display='';
+          var st2=document.querySelector('.subtitle');
+          if(st2) st2.innerHTML='外国人就労管理システムの ID・パスワード のご入力と、<br>下記書類のご提出をお願いいたします';
+          note.innerHTML='下記の2点をご入力のうえ「保存する」を押してください。<br>あわせて、この下の書類のご提出をお願いいたします。';
+        });
         // 受入実績あり：ID・パスワードのみの画面にする
         ['kokkoFilterBox','fieldsList','submitBtn','progressWrap'].forEach(function(id){
           var el=document.getElementById(id); if(el) el.style.display='none';
@@ -1028,6 +1038,12 @@ const KOKKO_DOC_META = {
     place:'会社にて保管があるもの。労働基準監督署の受付印のあるものをご提出ください。電子申請で出した場合は、到達の控えを印刷してください。',
     links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/']]
   },
+  '6. 委任状': {   // ver.20261212.01: 当社初回のときだけ出る（ふだんは弊社作成）
+    name:'委任状',
+    sample:'',
+    desc:'弊社からお送りする委任状に、ご押印をお願いいたします。\n押印したものを、スキャンまたは写真でこちらからご提出ください。',
+    place:'弊社からお送りします。'
+  },
   '10. 賃金台帳': {
     name:'特定技能外国人と同等の技能を有する日本人の賃金台帳',
     sample:'kokko_10_chingin_daicho.png',
@@ -1059,7 +1075,10 @@ const KOKKO_DOC_META = {
 
 // ver.20260620.43: 大房側で作成する書類（エクセル一覧にない書類）。グレーアウト＋「※弊社作成」表示
 const KOKKO_OFUSA_DOCS = ['6. 委任状','8. 同等の技能を有する日本人と同等額以上の報酬であることの説明書','12. 雇用契約書','15. 重要事項説明書','16. 技能者ID'];
-function _kokkoIsOfusaDoc(name){ return KOKKO_OFUSA_DOCS.indexOf(name) >= 0; }
+// ver.20261212.01: 当社初回 — 案シスが書類キャッシュの必要な書類に k1st:true を付ける
+function _kokkoK1st(){ return Array.isArray(DOCS_LIST) && DOCS_LIST.some(function(d){ return d && d.k1st; }); }
+function _kokkoK1stNeed(name){ return Array.isArray(DOCS_LIST) && DOCS_LIST.some(function(d){ return d && d.k1st && d.l === name; }); }
+function _kokkoIsOfusaDoc(name){ if(_kokkoK1stNeed(name)) return false; return KOKKO_OFUSA_DOCS.indexOf(name) >= 0; }
 
 // 条件フィルタの質問定義（回答 No で該当書類を不要に）
 const KOKKO_FILTERS = [
@@ -1397,7 +1416,8 @@ function _applyKokkoLiveDone(){
   });
 }
 var UPL_OFF_CFG = { lists:['fieldsList'], hide:'#kokkoFilterBox, #kokkoIdpwBox, #fieldsList, #submitBtn', sum:['nk'],   // 📍 取れるところ（下の ver.20261111.01）
-  skipGate:function(){ return _KOKKO_EXP === '有'; },   // 受入実績ありの会社は ID・パスワードの画面なので出さない
+  skipGate:function(){ return _KOKKO_EXP === '有' && !_kokkoK1st(); },   // ver.20261212.01: 当社初回なら出す
+   // 受入実績ありの会社は ID・パスワードの画面なので出さない
   skipDoc:function(l){ return (typeof _kokkoIsOfusaDoc==='function' && _kokkoIsOfusaDoc(l)) || (typeof _kokkoIsSkippedByFilter==='function' && _kokkoIsSkippedByFilter(l)); } };
 // ===== ver.20261111.01: 📍 書類を取るところ（貴社の住所から）と、住所の入力（案シスに住所が無いときだけ） =====
 //  ・窓口とオンラインのボタンは Edge Function upload-offices（大房DB）が返す。中身は案シスの判定そのまま（このページでは判定しない）
