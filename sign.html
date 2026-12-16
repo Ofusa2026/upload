@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- sign ver.20261216.01 - KMTの1-17一括サイン（保存先がKMTの1-17フォルダの依頼）だけ、顔写真と「申請取次」の質問を出さない。ほかの依頼は今までどおり -->
 <!-- sign ver.20261204.01 - WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <html lang="ja">
 <head>
@@ -164,7 +165,7 @@ body.signed-view #step2 [data-i18n="s2_doclabel"],body.signed-view #btnToStep3,b
 <div class="header" style="position:relative;">
   <!-- ver.20261127.02: 顔写真のAIが動かないとき、スマホの中でおおよその判定（顔の数・大きさ・切れ・明るさ）をする -->
   <!-- ver.20261127.01: 意思確認（11/20の形・本人確認画面）を戻し、顔写真（AIがその場で写り方を判定）を追加 -->
-  <div class="header-logo">OFUSA 行政書士法人 <span style="opacity:.5;font-size:9px;">ver.20261204.01</span></div>
+  <div class="header-logo">OFUSA 行政書士法人 <span style="opacity:.5;font-size:9px;">ver.20261216.01</span></div>
   <div class="header-title" data-i18n="hdr_doc">サイン<ruby>書類<rt>しょるい</rt></ruby></div>
   <select id="langSel" onchange="applyLang(this.value)" aria-label="Language / 言語" style="position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;cursor:pointer;">
     <option value="ja">🌐 日本語</option>
@@ -424,6 +425,7 @@ var I18N = {
  intent_no_btn:{en:'No',id:'Tidak',vi:'Không',zh:'否',km:'ទេ',my:'မဟုတ်ပါ',th:'ไม่ใช่'},
  intent_hint:{en:'You can submit after answering "Yes" to both.',id:'Anda dapat mengirim setelah menjawab "Ya" untuk keduanya.',vi:'Bạn có thể gửi sau khi chọn "Có" cho cả hai.',zh:'两项都选择"是"后即可提交。',km:'អ្នកអាចដាក់ស្នើបាន បន្ទាប់ពីឆ្លើយ "បាទ/ចាស" ទាំងពីរ។',my:'နှစ်ခုလုံး "ဟုတ်ကဲ့" ဟုဖြေပြီးမှ ပို့နိုင်ပါသည်။',th:'ส่งได้เมื่อเลือก "ใช่" ทั้งสองข้อ'},
  intent_ok:{en:'Confirmed. Please submit.',id:'Sudah dikonfirmasi. Silakan kirim.',vi:'Đã xác nhận. Vui lòng gửi.',zh:'已确认，请提交。',km:'បានបញ្ជាក់ហើយ។ សូមដាក់ស្នើ។',my:'အတည်ပြုပြီးပါပြီ။ ပို့ပါ။',th:'ยืนยันแล้ว กรุณาส่ง'},
+ intent_need1:{en:'Please answer the confirmation question with "Yes" before submitting.',id:'Jawab pertanyaan konfirmasi dengan "Ya" sebelum mengirim.',vi:'Vui lòng chọn "Có" cho câu hỏi xác nhận trước khi gửi.',zh:'请先对确认问题选择"是"，再提交。',km:'សូមឆ្លើយ "បាទ/ចាស" ចំពោះសំណួរបញ្ជាក់ មុនពេលដាក់ស្នើ។',my:'မပို့မီ အတည်ပြုမေးခွန်းကို "ဟုတ်ကဲ့" ဟုဖြေပါ။',th:'กรุณาเลือก "ใช่" ในคำถามยืนยันก่อนส่ง'},
  intent_need:{en:'Please answer both confirmation questions with "Yes" before submitting.',id:'Jawab kedua pertanyaan konfirmasi dengan "Ya" sebelum mengirim.',vi:'Vui lòng chọn "Có" cho cả hai câu hỏi xác nhận trước khi gửi.',zh:'请先对两项确认都选择"是"，再提交。',km:'សូមឆ្លើយ "បាទ/ចាស" ចំពោះសំណួរបញ្ជាក់ទាំងពីរ មុនពេលដាក់ស្នើ។',my:'မပို့မီ အတည်ပြုမေးခွန်းနှစ်ခုလုံးကို "ဟုတ်ကဲ့" ဟုဖြေပါ။',th:'กรุณาเลือก "ใช่" ทั้งสองข้อก่อนส่ง'},
  intent_ng:{en:'You chose "No", so this cannot be submitted. Please contact the person in charge.',id:'Anda memilih "Tidak", jadi tidak dapat dikirim. Silakan hubungi penanggung jawab.',vi:'Bạn đã chọn "Không" nên không thể gửi. Vui lòng liên hệ người phụ trách.',zh:'您选择了"否"，因此无法提交。请联系负责人。',km:'អ្នកបានជ្រើស "ទេ" ដូច្នេះមិនអាចដាក់ស្នើបានទេ។ សូមទាក់ទងអ្នកទទួលបន្ទុក។',my:'"မဟုတ်ပါ" ကို ရွေးထားသောကြောင့် ပို့၍မရပါ။ တာဝန်ခံထံ ဆက်သွယ်ပါ။',th:'คุณเลือก "ไม่ใช่" จึงไม่สามารถส่งได้ กรุณาติดต่อผู้รับผิดชอบ'},
   hdr_doc:{en:'Document to sign',id:'Dokumen untuk ditandatangani',vi:'Tài liệu cần ký',zh:'需签名的文件',km:'ឯកសារសម្រាប់ចុះហត្ថលេខា',my:'လက်မှတ်ထိုးရန် စာရွက်စာတမ်း',th:'เอกสารที่ต้องลงนาม'},
@@ -564,7 +566,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
 });
 
 async function loadSignRequest(token){
-  console.log('%c OFUSA upload/sign.html ver.20261203.01 ', 'background:#1a1a2e;color:#fff;font-weight:bold;font-size:13px;border-radius:4px;padding:2px 6px;');
+  console.log('%c OFUSA upload/sign.html ver.20261216.01 ', 'background:#1a1a2e;color:#fff;font-weight:bold;font-size:13px;border-radius:4px;padding:2px 6px;');
   try{
     // ver.20261106.01: まず書類の一覧だけを読む（中身は見ている書類だけ1件ずつ読む＝開くときに15MBを待たない）。
     //   新しい仕組み（sign_get_meta）が無いときは、これまでどおり全部まとめて読む
@@ -587,6 +589,7 @@ async function loadSignRequest(token){
     var _snr=document.getElementById('signNameRef'); if(_snr) _snr.textContent=data.applicant||'';
     document.getElementById('companyName').textContent=data.company||'—';
     _intentFill();   // ver.20261120.01
+    _applySimple117(data);   // ver.20261216.01
     if(data.status==='signed'){
       // ver.20261106.01: 署名が終わったあとは、同じリンクで署名済みの書類を見返せる
       if(_light && !isCompany){ await showSignedReview(data); } else { showAlreadySigned(); }
@@ -1102,16 +1105,27 @@ async function submitCompanySign(){
 
 // ===== ver.20261120.01: 意思確認（①ご本人か ②大房行政書士法人へ申請取次を依頼するか） =====
 var _intent={1:null,2:null};
+// ver.20261216.01: KMTの1-17一括サイン（保存先がこのフォルダ、かつ書類名が「…様　1-17（支援計画書）」の依頼）だけ、顔写真と「申請取次」の質問を出さない。
+//   「ご本人ですか」は今までどおり「はい」でないと送れない。申請取次の答えは聞いていないので sign_intent_save には記録しない（聞いていないことを「はい」と残さない）
+var _SIMPLE117_FOLDER='1tCuVKVkuFdrCTIhuL_c37QRnk-YdkfrF', _simple117=false;
+function _applySimple117(data){
+  _simple117=!isCompany && !!data && data.drive_folder_id===_SIMPLE117_FOLDER && /様　1-17（支援計画書）$/.test(data.doc_type||'');
+  if(!_simple117) return;
+  var fb=document.getElementById('faceBox'); if(fb) fb.style.display='none';
+  var q2=document.querySelector('.intent-yn button[data-iq="2"]'), w=q2&&q2.closest('.intent-q'); if(w) w.style.display='none';
+  var m=document.getElementById('intentMsg'); if(m){ m.removeAttribute('data-i18n'); m.innerHTML=''; }
+}
+function _intentAllYes(){ return _intent[1]==='yes' && (_simple117 || _intent[2]==='yes'); }
 function _intentFill(){ var n=(caseData&&caseData.applicant)||''; document.querySelectorAll('.intentName').forEach(function(el){ el.textContent=n||'—'; }); }
 function _intentMsg(kind){ var m=document.getElementById('intentMsg'); if(!m) return;
-  m.className='intent-msg'+(kind==='ok'?' ok':(kind==='ng'||kind==='need')?' ng':'');
+  m.className='intent-msg'+(kind==='ok'?' ok':(kind==='ng'||kind==='need'||kind==='need1')?' ng':'');
   if(kind) m.innerHTML=_t('intent_'+kind); }
 function _intentPick(btn){
   var q=btn.getAttribute('data-iq'), v=btn.getAttribute('data-iv'); _intent[q]=v;
   document.querySelectorAll('.intent-yn button[data-iq="'+q+'"]').forEach(function(b){ b.classList.remove('sel-yes','sel-no'); });
   btn.classList.add(v==='yes'?'sel-yes':'sel-no');
   if(_intent[1]==='no'||_intent[2]==='no'){ _intentMsg('ng'); _intentSave(); }
-  else if(_intent[1]==='yes'&&_intent[2]==='yes'){ _intentMsg('ok'); }
+  else if(_intentAllYes()){ _intentMsg('ok'); }
 }
 async function _intentSave(){
   if(!requestToken||!_intent[1]||!_intent[2]) return false;
@@ -1120,7 +1134,7 @@ async function _intentSave(){
 }
 async function _intentGate(){
   if(_intent[1]==='no'||_intent[2]==='no'){ _intentMsg('ng'); _intentSave(); alert(_t('intent_ng')); return false; }
-  if(!(_intent[1]==='yes'&&_intent[2]==='yes')){ _intentMsg('need'); alert(_t('intent_need'));
+  if(!_intentAllYes()){ var _nk=_simple117?'need1':'need'; _intentMsg(_nk); alert(_t('intent_'+_nk));
     var b=document.getElementById('intentBox'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); return false; }
   await _intentSave();   // 記録できなくても署名は止めない（回答は画面で確認済み）
   return true;
@@ -1190,6 +1204,7 @@ async function _faceLocalCheck(du){
   }catch(e){ return {result:'UNCHECKED',note:'local_err'}; }
 }
 function _faceGate(){
+  if(_simple117) return true;   // ver.20261216.01
   if(_face.state==='OK'||_face.state==='UNCHECKED') return true;
   var key=_face.state==='checking'?'face_wait':(_face.state==='NG'?'face_need_retake':'face_need');
   alert(_t(key).replace(/<[^>]+>/g,'')); var b=document.getElementById('faceBox'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'});
@@ -1387,6 +1402,7 @@ var _TJA = {
   sign_missing:'署名が入っていません。署名欄にもう一度サインしてください。',   // ver.20261112.01
   intent_ok:'確認できました。送信してください。',   // ver.20261120.01
   intent_need:'2つの意思確認に「はい」で答えてから送信してください。',
+  intent_need1:'「ご本人ですか」の質問に「はい」で答えてから送信してください。',   // ver.20261216.01
   intent_ng:'「いいえ」が選ばれているため送信できません。担当者にご連絡ください。',
   face_retake:'📷 撮り直す',   // ver.20261127.01
   face_checking:'⏳ 写真を確認しています…',
