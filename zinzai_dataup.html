@@ -124,7 +124,8 @@
   <div class="status-msg" id="statusMsg"></div>
 </div>
 <script>
-const VERSION = 'ver.20261221.01'; // ver.20261221.01: 工業製品製造業×特定技能2号の「ビジネス・キャリア検定3級 合格証書」に、ふりがな・各言語の名前・科目の説明を足した。 前の版 ver.20261211.02: 「その他」の見分けを書類名（DOC_LABELS_JA）でも見る（新しい書類の並びでは欄の名前が d0〜d9 のため .01 では効いていなかった）。 ver.20261211.01: 「その他」を提出状況の件数・まだの書類に数えない（全部出したのに「あと1件」と出ていた）。 ver.20261210.01: 特定技能・介護の新しい書類名（介護技能評価試験／介護日本語評価試験の合格証明書の写し）のふりがな・翻訳・見本 ／ 前の版 ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る（選んだ後のチェックは今まで通り）。／旧 ver.20261130.02: ver.20261130.02: URLの lang=（例 id・vi・my）で、最初からその言語で開く（課税・納税の本人用の案内のQR③から）。tl（タガログ語）は英語で開く
+const VERSION = 'ver.20261223.01'; // ver.20261223.01: 「いいえ（○年以降に入国）」の回答を開き直しても覚えておく（サーバーの回答記録・案シスの「不要」から復元）。グレーの「不要」は提出件数から外す。回答済みのときに「いいえ」を押したら送信済みだと知らせる
+// 前の版 ver.20261221.01: 工業製品製造業×特定技能2号の「ビジネス・キャリア検定3級 合格証書」に、ふりがな・各言語の名前・科目の説明を足した。 前の版 ver.20261211.02: 「その他」の見分けを書類名（DOC_LABELS_JA）でも見る（新しい書類の並びでは欄の名前が d0〜d9 のため .01 では効いていなかった）。 ver.20261211.01: 「その他」を提出状況の件数・まだの書類に数えない（全部出したのに「あと1件」と出ていた）。 ver.20261210.01: 特定技能・介護の新しい書類名（介護技能評価試験／介護日本語評価試験の合格証明書の写し）のふりがな・翻訳・見本 ／ 前の版 ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る（選んだ後のチェックは今まで通り）。／旧 ver.20261130.02: ver.20261130.02: URLの lang=（例 id・vi・my）で、最初からその言語で開く（課税・納税の本人用の案内のQR③から）。tl（タガログ語）は英語で開く
 // 前の版 ver.20261130.01: GASの返事が遅れて読めなかったとき、ドライブのURLが空のまま記録されていた（案シスで「👁 見る」が出ない）。返事の文字からファイルIDを拾うようにし、それでも取れないときは記録にメモを残す ／ ver.20261125.06: ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す（押すとその書類へ移動） ／ ver.20261125.02: 案シスで差戻しした書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のままで、再提出してよいか分からなかった）。出し直すと確認中に戻る ／ ver.20261125.01: 送信済みの「⏳ 確認中」と課税証明書「不要」の回答を、端末ごとでなくサーバーの送信記録からも表示。同じリンクを誰が開いても提出状況が分かる ／ ver.20261113.01:ver.20261113.01: 課税・納税証明書の質問カード（「○年1月1日、日本に住んでいましたか？」・窓口案内・不要の案内）も言語ボタンに合わせて訳す。役所の人に見せる見出しと書類名は日本語のまま、下に訳を付ける ／ ver.20261105.01: 「国民健康保険料（税）納付証明書」にも納付証明書の見本を表示 ／ ver.20261102.01: 「2025年1月1日、日本に住んでいましたか？」で「いいえ」を選んだら、書類を選んでいなくても送信できるように（回答を案シスへ届ける） ／ ver.20261020.01: 資格確認書に見本2枚（マイナポータルの資格情報・資格確認書）を横並びで追加、タップで拡大 ／ ver.20261008.02: 合格証（技能）に「合格証である（合格通知書ではない）」確認チェックを追加。チェックするまでアップロード不可（全言語）。説明にも分野の注意書きを明記 ／ ver.20261007.01: 2つ目のフォルダ（folder2）へ、ファイルの中身と名前が空のまま送られて格納できていなかった不具合を修正。2つ目への送信も3分で打ち切るようにした ／ ver.20261003.01: アップロードできない理由を表示。ファイル選択時に未対応形式・0バイト・大きすぎ・読み込み失敗を理由付きで通知、送信失敗時は理由（オフライン/通信エラー/時間切れ/容量超過/保存先フォルダなし・権限/サーバー障害）を判定して表示。HTTPエラーを成功扱いしていた不具合も修正、送信に3分のタイムアウトを追加。
 console.log('📄 zinzai_dataup.html', VERSION);
 // ver.20260625.02: アップロード専用GASが403になったためメインGAS（案件管理と同じ）に切り替え
@@ -1239,7 +1240,35 @@ function _taxNoticeCardHTML() {
 }
 // ver.20260803.07: 税証明書グループ先頭の質問（プランA）。「はい/いいえ」で不要3点をグレーアウト
 let taxNeeded = null; // null=未回答（必要扱い）, true=必要, false=不要
-function _setTaxNeeded(v) { taxNeeded = v; buildFields(); updateSubmitBtn(); }
+function _taxSentMsgText(){
+  var l = {
+    ja:'✓ この回答は送信済みです（課税証明書・納税証明書・源泉徴収票は提出不要）',
+    en:'✓ Your answer has already been sent. The 3 tax documents are not required.',
+    vi:'✓ Câu trả lời của bạn đã được gửi. Không cần nộp 3 giấy tờ thuế.',
+    id:'✓ Jawaban Anda sudah terkirim. 3 dokumen pajak tidak perlu dikirim.',
+    my:'✓ သင့်အဖြေကို ပို့ပြီးဖြစ်ပါသည်။ အခွန်စာရွက်စာတမ်း ၃ မျိုး တင်ရန်မလိုပါ။',
+    ko:'✓ 답변이 이미 전송되었습니다. 세금 서류 3가지는 제출하지 않아도 됩니다.',
+    ne:'✓ तपाईंको जवाफ पठाइसकिएको छ। कर सम्बन्धी ३ कागजात पेश गर्नु पर्दैन।',
+    zh:'✓ 您的回答已发送。课税证明书、纳税证明书、源泉征收票3份不需要提交。',
+    th:'✓ ส่งคำตอบของคุณแล้ว ไม่ต้องยื่นเอกสารภาษี 3 ฉบับ',
+    km:'✓ ចម្លើយរបស់អ្នកត្រូវបានផ្ញើរួចហើយ។ មិនតម្រូវឱ្យដាក់ឯកសារពន្ធ ៣ ច្បាប់ទេ។',
+    mn:'✓ Таны хариулт илгээгдсэн. Татварын 3 бичиг баримт шаардлагагүй.',
+    si:'✓ ඔබගේ පිළිතුර දැනටමත් යවා ඇත. බදු ලේඛන 3 ඉදිරිපත් කිරීම අවශ්‍ය නොවේ.'
+  };
+  return l[(typeof currentLang!=='undefined'?currentLang:'ja')] || l.en;
+}
+function _setTaxNeeded(v) {
+  taxNeeded = v; buildFields(); updateSubmitBtn();
+  // ver.20261223.01: 回答が既に届いているときは、押しても送るものが無く、ボタンも押せないままなので、送信済みだと知らせる
+  try {
+    if (v === false && _taxAnswerSent()) {
+      statusMsg.style.display = 'block'; statusMsg.className = 'status-msg success';
+      statusMsg.textContent = _taxSentMsgText(); statusMsg.dataset.taxNote = '1';
+    } else if (statusMsg && statusMsg.dataset && statusMsg.dataset.taxNote === '1') {
+      statusMsg.style.display = 'none'; statusMsg.textContent = ''; delete statusMsg.dataset.taxNote;
+    }
+  } catch(e){}
+}
 // ver.20261102.01: 「いいえ（○年以降に入国）」の回答だけでも送信できるように。案シスには「不要」の通知（理由つき）で届ける
 function _taxAnsKey() { return 'ofusa_tax_answer_' + (CASE_ID || ''); }
 function _taxAnswerSent() { if (typeof _SRV_TAX_NO !== 'undefined' && _SRV_TAX_NO) return true; try { return localStorage.getItem(_taxAnsKey()) === 'no'; } catch(e) { return false; } }
@@ -1306,6 +1335,7 @@ function _isReviewingKey(key){
 // ver.20261125.01: 送信記録(upload_notifications)を読み込む。同じリンクを別の人・別の端末で開いても提出状況が分かる
 var _SRV_SUBMITTED = {};
 var _SRV_TAX_NO = false;
+var _SRV_TAX_SKIP = {};   // ver.20261223.01: 案シスで「不要」になっている税書類（skip::）
 function _loadServerSubmitted(){
   return new Promise(function(resolve){
     if(!CASE_ID){ resolve(); return; }
@@ -1701,10 +1731,12 @@ function buildFields() {
     if (_greyNotNeeded) {
       row.style.background = '#e2e8f0'; row.style.borderColor = '#94a3b8'; row.style.opacity = '0.6';
       body.style.pointerEvents = 'none';
-      const _nn = document.createElement('span');
-      _nn.style.cssText = 'color:#64748b;font-size:11px;font-weight:700;margin-left:4px;';
-      _nn.textContent = '不要';
-      label.appendChild(_nn);
+      // ver.20261223.01: 「不要」は右側のステータス欄に出す（件数の処理はここを見るため、未提出から外れる）
+      status.className = 'field-status';
+      status.textContent = '不要';
+      status.style.color = '#64748b'; status.style.fontWeight = '700';
+      row.classList.remove('sashimodoshi');
+      if (row._sdNote) { row._sdNote = null; }
     }
     row.appendChild(header);
     // ver.20261125.04: 差戻しの説明は書類名の横ではなく、欄の幅いっぱいに出す（スマホで縦長にならないように）
@@ -1743,6 +1775,8 @@ function _applyLiveDoneFromDocCheck(){
         var prefix = dk.substring(0, idx); var name = dk.substring(idx+2);
         var v = row.value; var truthy = (v!=null && v!=='' && v!=='false');
         if((prefix==='staff' || prefix==='skip') && truthy){ doneSet[name] = true; }
+        // ver.20261223.01: 案シスで税3点が「不要」（skip::）になっていれば、この画面も「いいえ」にそろえる
+        if(prefix==='skip' && truthy && /課税|納税|源泉/.test(name)){ _SRV_TAX_SKIP[name] = true; }
         // ver.20261125.02: 差戻しの記録（{at,text,by}）。取り消されたもの（空・false）は数えない
         if(prefix==='sashimodoshi' && truthy){
           var _m = v; try{ if(typeof v === 'string') _m = JSON.parse(v); }catch(e){ _m = {}; }
@@ -1764,6 +1798,11 @@ function _applyLiveDoneFromDocCheck(){
     await _loadDocsFromCache();
     await Promise.all([_applyLiveDoneFromDocCheck(), _loadServerSubmitted()]);
     _initDocKeys();
+    // ver.20261223.01: 開き直しても「いいえ」を忘れないように、回答を復元する
+    //   ・サーバーに「不要」の回答記録がある（または この端末で回答済み）
+    //   ・案シスで税3点が「不要」（skip::）になっている
+    //   どちらかなら「いいえ」を選んだ状態で開く（はいを押せば元に戻せる）
+    try { if (_taxAnswerSent() || Object.keys(_SRV_TAX_SKIP).length >= 3) taxNeeded = false; } catch(e){}
   } catch(e){ console.warn('_initDocsAndLang err:', e); }
   // ver.20261130.02: ?lang= があれば、その言語で開く（無い言語は英語。tl＝タガログ語は英語）
   var _ql = String(urlParams.get('lang') || '').toLowerCase();
