@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- company_dataup ver.20261204.01 - WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
+<!-- company_dataup ver.20261224.01 - 大企業（源泉1,000万円超）タブに「電子申請システムのご登録」案内を追加：申込みページ・操作マニュアル・解説動画のリンク、2段階（利用者登録→利用申出）、機関種別は【特定技能所属機関】を選ぶ注意、入管ヘルプデスクの電話を明記 -->
+<!-- 旧: ver.20261204.01 - WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る -->
 <!-- 旧: ver.20261125.06 - 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） -->
 <!-- 旧: ver.20261125.05 - 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す -->
 <!-- 旧: ver.20261125.04 - 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない）／中小企業に書類がある会社は最初から「中小企業」タブで開く（書類の無い「大企業」タブで開いていた） -->
@@ -335,6 +336,20 @@
 
   <!-- 大企業パネル -->
   <div class="tab-panel active" id="panelLarge">
+    <div class="notice-box" id="noticeLarge" style="border-left-color:#2563eb;"><!-- ver.20261224.01 -->
+      <strong>📌 電子申請システムのご登録をお願いします</strong><br>
+      源泉徴収税額が1,000万円を超える企業様は、<strong>電子申請システムにご登録いただくことで、書類のご提出を大幅に省略できます</strong>。下記より「利用者登録・利用申出（新規登録）」の手続きをお願いいたします。
+      <ul style="margin:6px 0;padding-left:20px;">
+        <li>申込みページ：<a href="https://www.rasens-immi.moj.go.jp/rasens-u/" target="_blank" rel="noopener">rasens-immi.moj.go.jp</a></li>
+        <li>操作マニュアル（所属機関用）：<a href="https://www.moj.go.jp/isa/content/001454208.pdf" target="_blank" rel="noopener">9〜24ページ（PDF）</a></li>
+        <li>解説動画：<a href="https://youtu.be/1PBQBSYJxIg" target="_blank" rel="noopener">特定技能所属機関向け（YouTube）</a></li>
+      </ul>
+      <strong>登録は2段階です。</strong>　① 利用者登録 → ② 利用申出<br>
+      ⚠️ <strong>利用者登録だけでは手続きが完了しません。</strong>必ず「利用申出」まで行ってください。<br>
+      ⚠️ 利用申出の「機関種別」は、必ず<strong>【特定技能所属機関】</strong>を選択してください（【所属機関】は選ばないようご注意ください）。<br>
+      利用申出まで終わりましたら、当法人までご一報いただけますと幸いです。<br>
+      <small>システムの操作でお困りのときは、入管の操作ヘルプデスク（050-3786-3053／平日9:00〜17:00）でもご案内を受けられます。</small>
+    </div>
     <div class="fields-list" id="fieldsListLarge"></div>
   </div>
 
@@ -1339,6 +1354,7 @@ function buildAllFields() {
       try {
         var _tw = document.querySelector('.tabs-wrap'); if (_tw) _tw.style.display = 'none';
         var _nb = document.querySelector('#panelNormal .notice-box'); if (_nb) _nb.style.display = 'none';
+        var _nl = document.getElementById('noticeLarge'); if (_nl) _nl.style.display = 'none';   // ver.20261224.01: 技人国は企業カテゴリーのタブを使わないので大企業の案内も隠す
         var _pn = document.getElementById('panelNormal'); if (_pn){ _pn.classList.add('active'); _pn.style.display=''; }
         var _pl = document.getElementById('panelLarge'); if (_pl) _pl.classList.remove('active');
         var _pk = document.getElementById('panelKojin'); if (_pk) _pk.classList.remove('active');
