@@ -1,3 +1,4 @@
+<!-- oshiin_kakunin_test ver.20261225.01 - 協力確認書の確認だけのリンクで、聞いていない「提出したか」に false ではなく null（未回答）を送るようにした。false のせいで案シスの申請前チェックが「企業が『まだ提出していない』と回答」と誤表示していた（関数 kyoryoku_case_check も同日修正） -->
 <!-- oshiin_kakunin_test ver.20261203.03 - まとめて押印リンクの「1人ずつ別々」（案シス ver.20261203.13）：persons[].url（お一人ずつの押印書類）があれば、押印書類のボタンを1人ずつ並べる（「◯◯ 様の押印書類を開く」）。協力確認書があるときは、答えたあとに並ぶ -->
 <!-- oshiin_kakunin_test ver.20261203.02 - 対象の市区町村の説明の下に「※市区町村の案内のリンクはAIで付けております。違っている場合はご容赦ください。」 -->
 <!-- oshiin_kakunin_test ver.20261203.01 - 協力確認書のWord（ダウンロード）をなくした。市区町村ごとの文の最後を「ご不明な点は、管轄の市区町村へお問い合わせください。」に（独自の様式・電子申請のリンクと提出方法のメモはそのまま） -->
@@ -120,7 +121,7 @@
     <div id="kyoBox" class="kyo hidden"></div>
     <div id="how" class="how hidden">① 「押印する書類を開く」から書類をご確認ください。<br>② 書類を印刷して押印のうえ、<b>データのご返送をお願いします</b>。</div>
   </div>
-  <div class="ver">oshiin_kakunin_test ver.20261203.03</div>
+  <div class="ver">oshiin_kakunin_test ver.20261225.01</div>
 </div></div>
 
 <script>
@@ -297,7 +298,9 @@ function kyoCheck(){
 async function kyoAck(){
   if(!kyoCheck()){ $('kyoMsg').textContent = '入っていない所があります（赤い字の所）'; return; }
   var b = $('kyoAck'); b.disabled = true; b.textContent = '送信しています…'; $('kyoMsg').textContent = '';
-  var ans = META.kyoryoku.cities.map(function(c){ var A = KYO_ANS[c.city]; return { city: c.city, hp: A.hp, submitted: false, sub: null }; });
+  // ver.20261225.01: このページは共生施策の確認日しか聞いていないので、提出の有無は false ではなく null（＝未回答）で送る。
+  // false を送ると案シス側が「企業がまだ提出していないと回答した」と読んでしまう。
+  var ans = META.kyoryoku.cities.map(function(c){ var A = KYO_ANS[c.city]; return { city: c.city, hp: A.hp, submitted: null, sub: null }; });
   try{
     var r = await rpc('oshiin_kyoryoku_answer', { p_token: TOKEN, p_pass: PASS || null, p_answers: ans });
     if(!r.ok) throw new Error('HTTP ' + r.status);
