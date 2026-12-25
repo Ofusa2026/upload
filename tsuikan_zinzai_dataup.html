@@ -124,7 +124,7 @@
   <div class="status-msg" id="statusMsg"></div>
 </div>
 <script>
-const VERSION = 'tsuikan ver.20261204.01'; // ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る。／旧 ver.20261130.01: ver.20261130.01: GASの返事が遅れて読めなかったとき、ドライブのURLが空のまま記録されていた。返事の文字からファイルIDを拾うようにし、取れないときは記録にメモを残す ／ ver.20261125.06: ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 案シスで差戻し（↩ 差戻）した書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のまま）。出し直すと確認中に戻る。画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す ／ 追完専用（入管から追加で求められた書類だけ・理由つき）。もとは zinzai_dataup.html
+const VERSION = 'tsuikan ver.20261225.01'; // ver.20261225.01: 在留カード（裏）に「マイナンバーカードとひとつになったカードの方は、裏を送らないでください」を12言語で出す（低-18）。 前の版 ver.20261204.01: WeChat（微信）対応：微信の中で開いたら上に「ブラウザで開く」の案内（中国語・日本語）。Androidの微信ではファイルを全部から選べるように。種類・拡張子のないファイルは中身から判定して付け直してから送る。／旧 ver.20261130.01: ver.20261130.01: GASの返事が遅れて読めなかったとき、ドライブのURLが空のまま記録されていた。返事の文字からファイルIDを拾うようにし、取れないときは記録にメモを残す ／ ver.20261125.06: ver.20261125.06: 提出状況の表示を控えめに（最初は件数とバーだけ・書類名ボタンは1件提出してから。選んだのに未送信の書類は常に表示） ／ ver.20261125.05: 提出状況のまとめ（◯/◯件・まだの書類ボタン）を上に表示、送信ボタンを画面下に固定、選んだのに未送信の書類があるまま閉じると確認を出す ／ ver.20261125.04: 提出済みの欄は右側も「✓ 提出済み」にそろえた（「未選択」と同時に出て迷うため）／差戻しの説明を書類名の横でなく欄の幅いっぱいに出す（スマホで縦長にならない） ／ ver.20261125.03: 案シスで差戻し（↩ 差戻）した書類を「🔁 差戻し・要再提出」と表示（これまでは「⏳ 確認中」のまま）。出し直すと確認中に戻る。画面の上に「再提出が必要な書類が◯件あります」と書類名のボタンを出す ／ 追完専用（入管から追加で求められた書類だけ・理由つき）。もとは zinzai_dataup.html
 console.log('📄 tsuikan_zinzai_dataup.html', VERSION);
 // ver.20260625.02: アップロード専用GASが403になったためメインGAS（案件管理と同じ）に切り替え
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxBta5g1jXVzTf-s4EgaIbMc3No42aaH8guMOorQQ8HZl2SlNu-8vpu0fCFj_rjKsalQ/exec';
@@ -876,6 +876,25 @@ const DOC_SAMPLES = {
     }
   },
 };
+// ver.20261225.01: 特定在留カード（在留カードとマイナンバーカードが1枚になったカード・2026/6/14〜）は、裏面にマイナンバーがある。裏は送らないよう各言語で案内する（セキュリティ診断 低-18）
+const ZAIRYU_ICHI_NOTE = {
+  ja: 'マイナンバーカードとひとつになった在留カードの方は、裏を送らないでください（マイナンバーが書いてあるため）。表だけで大丈夫です。',
+  en: 'If your Residence Card is combined with your My Number Card, do NOT send the back side (your My Number is written there). The front side is enough.',
+  vi: 'Nếu thẻ cư trú của bạn là loại gộp chung với thẻ My Number, KHÔNG gửi mặt sau (vì có ghi số My Number). Chỉ cần mặt trước.',
+  id: 'Jika Kartu Izin Tinggal Anda sudah menyatu dengan Kartu My Number, JANGAN kirim sisi belakang (ada nomor My Number). Cukup sisi depan.',
+  my: 'နေထိုင်ခွင့်ကတ်နှင့် My Number ကတ် တစ်ကတ်တည်းဖြစ်နေသူများ ကတ်နောက်ဘက်ကို မပို့ပါနှင့် (My Number နံပါတ် ရေးထားသောကြောင့်)။ ရှေ့ဘက်သာ လုံလောက်ပါသည်။',
+  ko: '마이넘버카드와 하나로 합쳐진 재류카드인 경우, 뒷면은 보내지 마세요 (마이넘버가 적혀 있습니다). 앞면만 보내시면 됩니다.',
+  ne: 'तपाईंको रेसिडेन्स कार्ड My Number कार्डसँग एउटै कार्ड भएको छ भने, पछाडिको भाग नपठाउनुहोस् (त्यहाँ My Number लेखिएको हुन्छ)। अगाडिको भाग मात्र भए पुग्छ।',
+  zh: '如果您的在留卡与个人编号卡（My Number卡）合为一张，请不要发送背面（背面写有个人编号）。只需发送正面。',
+  th: 'หากบัตรไซริวของคุณรวมเป็นใบเดียวกับบัตร My Number ห้ามส่งด้านหลัง (มีหมายเลข My Number เขียนอยู่) ส่งเฉพาะด้านหน้าก็พอ',
+  km: 'ប្រសិនបើប័ណ្ណស្នាក់នៅរបស់អ្នករួមជាមួយប័ណ្ណ My Number ជាប័ណ្ណតែមួយ សូមកុំផ្ញើផ្នែកខាងក្រោយ (មានលេខ My Number សរសេរនៅទីនោះ)។ ផ្នែកខាងមុខគឺគ្រប់គ្រាន់ហើយ។',
+  mn: 'Хэрэв таны оршин суух карт My Number карттай нэгдсэн бол ар талыг нь БҮҮ илгээгээрэй (My Number дугаар бичигдсэн байдаг). Зөвхөн урд тал хангалттай.',
+  si: 'ඔබගේ පදිංචි කාඩ්පත My Number කාඩ්පත සමඟ එක් කාඩ්පතක් වී ඇත්නම්, පිටුපස පැත්ත එවන්න එපා (එහි My Number අංකය ලියා ඇත). ඉදිරිපස පැත්ත පමණක් ප්‍රමාණවත්.'
+};
+['zairyu_front'].forEach(function(k){
+  var w = DOC_SAMPLES[k] && DOC_SAMPLES[k].where; if (!w) return;
+  Object.keys(ZAIRYU_ICHI_NOTE).forEach(function(l){ w[l] = (w[l] || w.en || w.ja || '') + '\n⚠️ ' + ZAIRYU_ICHI_NOTE[l]; });
+});
 
 // 書類名(日本語ラベル) → サンプルキー 変換。新ロジックでは key が 'd0','d1'... なので
 // DOC_LABELS_JA[key] の日本語ラベルから DOC_SAMPLES のキーを引き当てる。
@@ -1536,6 +1555,15 @@ function buildFields() {
     }
     // ver.20260616.03: 専門級は「技能実習をしていた方のみ」の注釈を表示
     var _jaLbl = (typeof DOC_LABELS_JA !== 'undefined' && DOC_LABELS_JA && DOC_LABELS_JA[key]) ? DOC_LABELS_JA[key] : key;
+    // ver.20261225.01: 在留カード（裏）：特定在留カードは裏面にマイナンバーがあるので送らない、の注釈
+    if (key === 'zairyu_back' || (String(_jaLbl).indexOf('在留カード') >= 0 && (String(_jaLbl).indexOf('裏') >= 0 || String(_jaLbl).indexOf('表') < 0))) {
+      const _zn = ZAIRYU_ICHI_NOTE[currentLang] || ZAIRYU_ICHI_NOTE.en;
+      const znEl = document.createElement('div');
+      znEl.className = 'zairyu-ichi-note';
+      znEl.style.cssText = 'font-size:12px;color:#b91c1c;font-weight:700;margin-top:3px;line-height:1.6;';
+      znEl.innerHTML = '⚠️ ' + ((currentLang === 'ja') ? fzExp(_zn) : _escName(_zn));
+      label.appendChild(znEl);
+    }
     if (String(_jaLbl).indexOf('専門級') >= 0) {
       const noteLabels = {
         ja: '※ 技能実習をしていた方のみ',
